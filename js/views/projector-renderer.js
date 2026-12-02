@@ -26,6 +26,11 @@
     return "--card-accent: var(--team-" + teamId + "); --card-soft: var(--team-" + teamId + "-soft); --card-fg: var(--team-" + teamId + "-fg);";
   }
 
+  function teamEmblem(eq, sizeCls, iconPx) {
+    if (!eq) return "";
+    return '<span class="team-emblem ' + (sizeCls || "team-emblem-md") + '" aria-hidden="true">' + icon(eq.icono || "rocket", iconPx || 24) + "</span>";
+  }
+
   function getClockSeconds(state) {
     const t = state && state.temporizador;
     if (!t) return 0;
@@ -58,14 +63,16 @@
         const rollingEq = sortRollingNames[slot];
         cardsHtml +=
           '<article class="sorteo-card is-rolling" style="' + teamCssVars(rollingEq.id) + '">' +
-          '  <div class="sorteo-badge">' + icon("shuffle", 22) + "<span>SORTEANDO...</span></div>" +
+          '  <div class="sorteo-badge">' + icon("shuffle", 28) + "<span>SORTEANDO...</span></div>" +
+          teamEmblem(rollingEq, "team-emblem-lg", 58) +
           '  <h2 class="sorteo-team-name">' + esc(rollingEq.nombre) + "</h2>" +
           "</article>";
       } else if (activos[slot] && equiposById[activos[slot]]) {
         const eq = equiposById[activos[slot]];
         cardsHtml +=
           '<article class="sorteo-card is-locked" style="' + teamCssVars(eq.id) + '">' +
-          '  <div class="sorteo-badge">' + icon("check-circle", 22) + "<span>TURNO " + (slot + 1) + "</span></div>" +
+          '  <div class="sorteo-badge">' + icon("check-circle", 28) + "<span>TURNO " + (slot + 1) + "</span></div>" +
+          teamEmblem(eq, "team-emblem-lg", 58) +
           '  <h2 class="sorteo-team-name">' + esc(eq.nombre) + "</h2>" +
           '  <div class="sorteo-stats tabular-nums">' +
           "    <span>" + eq.puntajeTotal + " pts</span>" +
@@ -76,7 +83,7 @@
       } else {
         cardsHtml +=
           '<article class="sorteo-card is-pending">' +
-          '  <div class="sorteo-badge">' + icon("lock", 22) + "<span>CUPO " + (slot + 1) + "</span></div>" +
+          '  <div class="sorteo-badge">' + icon("lock", 28) + "<span>CUPO " + (slot + 1) + "</span></div>" +
           '  <h2 class="sorteo-team-name">?</h2>' +
           "</article>";
       }
@@ -188,7 +195,7 @@
       return (
         '<article class="' + cardCls + '" style="' + teamCssVars(eq.id) + '">' +
         '  <div class="team-strip-top">' +
-        '    <span class="team-strip-name"><span class="team-dot"></span><span>' + esc(eq.nombre) + "</span></span>" +
+        '    <span class="team-strip-name">' + teamEmblem(eq, "team-emblem-sm", 20) + "<span>" + esc(eq.nombre) + "</span></span>" +
         '    <span class="team-strip-score tabular-nums">' + eq.puntajeTotal + " pts</span>" +
         "  </div>" +
         '  <div class="team-strip-bottom">' +
@@ -282,7 +289,7 @@
         return (
           '<div class="tabla-row" style="' + teamCssVars(eq.id) + '">' +
           '  <span class="tabla-pos tabular-nums">' + (idx + 1) + ".º</span>" +
-          '  <span class="tabla-team"><span class="team-dot"></span><span>' + esc(eq.nombre) + "</span></span>" +
+          '  <span class="tabla-team">' + teamEmblem(eq, "team-emblem-md", 24) + "<span>" + esc(eq.nombre) + "</span></span>" +
           '  <span class="tabular-nums">' + eq.rondasJugadas + " rondas</span>" +
           '  <span class="tabular-nums">' + faltasRonda + "/" + tope + "</span>" +
           '  <span class="tabla-delta tabular-nums">' + (deltaPts > 0 ? "+" + deltaPts + " pts" : "—") + "</span>" +
@@ -318,13 +325,14 @@
       const linesLabel = CazaApp.formatLinesLabel(f.lineasAfectadas);
       const ex = f.ejemploGuia || { entrada: "—", salidaEsperada: "—", salidaFallida: "—" };
 
+      const winnerIcon = isWon && winnerEq ? (winnerEq.icono || "check-circle") : "eye";
       return (
         '<article class="repaso-card" style="' + style + '">' +
         '  <div class="repaso-card-head">' +
         '    <div class="repaso-tags">' +
         "      <span>" + esc(f.id + " · " + linesLabel + " · " + tipoLabel) + "</span>" +
         "    </div>" +
-        '    <span class="repaso-winner">' + icon(isWon ? "check-circle" : "eye", 20) + "<span>" + esc(winnerLabel) + "</span></span>" +
+        '    <span class="repaso-winner">' + icon(winnerIcon, 20) + "<span>" + esc(winnerLabel) + "</span></span>" +
         "  </div>" +
         '  <p class="repaso-desc">' + esc(f.descripcionFalta || "") + "</p>" +
         '  <div class="repaso-example">' +
@@ -371,7 +379,8 @@
       if (!eq) return "";
       return (
         '<article class="podio-block rank-' + rank + '" style="' + teamCssVars(eq.id) + '">' +
-        '  <span class="podio-rank-pill">' + icon("trophy", 22) + " <span>" + rankText + "</span></span>" +
+        '  <span class="podio-rank-pill">' + icon("trophy", 26) + " <span>" + rankText + "</span></span>" +
+        teamEmblem(eq, "team-emblem-podio", 48) +
         '  <h2 class="podio-team-name">' + esc(eq.nombre) + "</h2>" +
         '  <div class="podio-team-score tabular-nums">' + eq.puntajeTotal + " pts</div>" +
         "</article>"
@@ -382,7 +391,7 @@
       return (
         '<article class="podio-rest-card" style="' + teamCssVars(eq.id) + '">' +
         '  <div class="podio-rest-rank tabular-nums">' + (idx + 4) + ".º LUGAR</div>" +
-        '  <div class="podio-rest-name">' + esc(eq.nombre) + "</div>" +
+        '  <div class="podio-rest-head">' + teamEmblem(eq, "team-emblem-rest", 28) + '<div class="podio-rest-name">' + esc(eq.nombre) + "</div></div>" +
         '  <div class="podio-rest-score tabular-nums">' + eq.puntajeTotal + " pts</div>" +
         "</article>"
       );
@@ -394,7 +403,7 @@
 
     return (
       '<div class="stage-inner screen-podio">' +
-      '  <header class="podio-header">' + icon("trophy", 36) + "<h1>PODIO FINAL · CAZA DE LA FALTA</h1>" + suddenChip + "</header>" +
+      '  <header class="podio-header">' + icon("trophy", 42) + "<h1>PODIO FINAL · CAZA DE LA FALTA</h1>" + suddenChip + "</header>" +
       '  <section class="podio-stage">' +
       buildTopBlock(p2, 2, "2.º LUGAR") +
       buildTopBlock(p1, 1, "1.er LUGAR") +

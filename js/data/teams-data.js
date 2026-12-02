@@ -11,11 +11,13 @@
   ];
 
   function createInitialTeams() {
-    return INITIAL_TEAMS.map(function (eq) {
+    const icons = CazaApp.pickRandomTeamIcons ? CazaApp.pickRandomTeamIcons(INITIAL_TEAMS.length) : [];
+    return INITIAL_TEAMS.map(function (eq, idx) {
       return {
         id: eq.id,
         nombre: eq.nombre,
         color: eq.color,
+        icono: icons[idx] || "rocket",
         puntajeTotal: 0,
         rondasJugadas: 0,
         faltasPorRonda: [0, 0, 0, 0]

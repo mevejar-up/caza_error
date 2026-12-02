@@ -77,20 +77,21 @@ body {
 
 .sorteo-title {
   margin: 0;
-  font-size: 36px;
+  font-size: 46px;
   font-weight: 800;
+  line-height: 1.1;
 }
 
 .sorteo-meta {
   display: flex;
   gap: 16px;
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .sorteo-cards {
-  height: 740px;
+  height: 790px;
   margin: 32px 0 0 0;
   display: grid;
   grid-template-columns: repeat(3, 592px);
@@ -102,13 +103,13 @@ body {
 }
 
 .sorteo-card {
-  height: 740px;
+  height: 790px;
   padding: 40px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 28px;
   background-color: var(--bg-surface);
   border: 3px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -132,28 +133,28 @@ body {
 .sorteo-badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 28px;
+  gap: 12px;
+  padding: 14px 32px;
   border-radius: 999px;
   background-color: var(--card-accent, var(--status-muted-bg));
   color: var(--card-fg, var(--text-primary));
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 800;
 }
 
 .sorteo-team-name {
   margin: 0;
-  font-size: 52px;
+  font-size: 68px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .sorteo-stats {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  font-size: 28px;
+  gap: 16px;
+  font-size: 36px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -587,6 +588,41 @@ body {
   flex-shrink: 0;
 }
 
+.team-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: var(--card-accent);
+  color: var(--card-fg);
+  flex-shrink: 0;
+}
+
+.team-emblem-lg {
+  width: 116px;
+  height: 116px;
+}
+
+.team-emblem-podio {
+  width: 92px;
+  height: 92px;
+}
+
+.team-emblem-rest {
+  width: 52px;
+  height: 52px;
+}
+
+.team-emblem-md {
+  width: 42px;
+  height: 42px;
+}
+
+.team-emblem-sm {
+  width: 36px;
+  height: 36px;
+}
+
 .team-strip-score {
   font-family: var(--font-mono);
   font-size: 30px;
@@ -816,17 +852,17 @@ body {
 
 .podio-header h1 {
   margin: 0;
-  font-size: 42px;
+  font-size: 50px;
   font-weight: 800;
 }
 
 .podio-tiebreak-chip {
-  padding: 6px 16px;
+  padding: 6px 18px;
   border-radius: 999px;
   background-color: var(--status-warning-soft);
   border: 2px solid var(--status-warning);
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 800;
 }
 
@@ -841,7 +877,7 @@ body {
 }
 
 .podio-block {
-  padding: 32px 28px;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -859,32 +895,42 @@ body {
 }
 
 .podio-block.rank-2 {
-  height: 470px;
+  height: 495px;
 }
 
 .podio-block.rank-3 {
-  height: 400px;
+  height: 420px;
 }
 
 .podio-rank-pill {
-  padding: 8px 22px;
+  padding: 10px 26px;
   border-radius: 999px;
   background-color: var(--card-accent);
   color: var(--card-fg);
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 800;
 }
 
 .podio-team-name {
   margin: 0;
-  font-size: 44px;
+  font-size: 56px;
   font-weight: 800;
+  line-height: 1.1;
+}
+
+.podio-block.rank-1 .podio-team-name {
+  font-size: 64px;
 }
 
 .podio-team-score {
   font-family: var(--font-mono);
-  font-size: 46px;
+  font-size: 58px;
   font-weight: 800;
+  line-height: 1.05;
+}
+
+.podio-block.rank-1 .podio-team-score {
+  font-size: 68px;
 }
 
 .podio-rest-grid {
@@ -896,7 +942,7 @@ body {
 
 .podio-rest-card {
   height: 280px;
-  padding: 28px 22px;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -908,18 +954,27 @@ body {
 
 .podio-rest-rank {
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: 32px;
   font-weight: 800;
   color: var(--text-secondary);
 }
 
+.podio-rest-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
 .podio-rest-name {
-  font-size: 30px;
+  font-size: 42px;
   font-weight: 800;
+  line-height: 1.1;
 }
 
 .podio-rest-score {
   font-family: var(--font-mono);
-  font-size: 32px;
+  font-size: 46px;
   font-weight: 800;
+  line-height: 1.05;
 }

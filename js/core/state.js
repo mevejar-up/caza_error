@@ -110,6 +110,7 @@
           id: eq.id,
           nombre: eq.nombre,
           color: eq.color,
+          icono: eq.icono || "rocket",
           puntajeTotal: eq.puntajeTotal,
           rondasJugadas: eq.rondasJugadas,
           faltasPorRonda: eq.faltasPorRonda.slice()
@@ -202,6 +203,23 @@
       ) {
         return createInitialState();
       }
+      const pool = (CazaApp.TEAM_ICON_POOL && CazaApp.TEAM_ICON_POOL.slice()) || [];
+      const usedIcons = new Set();
+      parsed.equipos.forEach(function (eq) {
+        if (eq.icono && pool.indexOf(eq.icono) !== -1 && !usedIcons.has(eq.icono)) {
+          usedIcons.add(eq.icono);
+        } else {
+          eq.icono = null;
+        }
+      });
+      const available = CazaApp.pickRandomTeamIcons
+        ? CazaApp.pickRandomTeamIcons(pool.length).filter(function (ic) { return !usedIcons.has(ic); })
+        : pool.filter(function (ic) { return !usedIcons.has(ic); });
+      parsed.equipos.forEach(function (eq) {
+        if (!eq.icono) {
+          eq.icono = available.shift() || "rocket";
+        }
+      });
       if (parsed.temporizador && parsed.temporizador.corriendo && parsed.temporizador.ultimoInicioMs) {
         const now = Date.now();
         parsed.temporizador.restanteSeg = getRemainingSeconds(parsed.temporizador, now);

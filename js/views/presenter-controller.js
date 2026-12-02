@@ -63,6 +63,15 @@
     return null;
   }
 
+  function teamBadge(eq, size) {
+    if (!eq) return "";
+    return (
+      '<span class="team-emblem-sm" style="background:var(--team-' + eq.id + ");color:var(--team-" + eq.id + '-fg)">' +
+      icon(eq.icono || "rocket", size || 14) +
+      "</span>"
+    );
+  }
+
   // ---------------- ACCIONES DE PARTIDA ----------------
   function prepareRound(roundNum) {
     const round = CazaApp.getRoundByNumber(roundNum);
@@ -343,15 +352,19 @@
   function openTeamsModal() {
     if (!modalEl || !modalFormEl) return;
     modalFormEl.innerHTML = state.equipos.map(function (eq) {
+      const ico = eq.icono || "rocket";
       return (
         '<div class="team-input-row">' +
-        '  <span class="team-dot-sm" style="background:var(--team-' + eq.id + ')"></span>' +
-        '  <label for="team-name-' + eq.id + '" style="min-width:74px;font-weight:700">Eq. ' + eq.id + "</label>" +
+        '  <button type="button" class="team-icon-pick" data-team-icon-btn="' + eq.id + '" data-team-icon="' + esc(ico) + '" title="Cambiar icono aleatorio" style="background:var(--team-' + eq.id + ");color:var(--team-" + eq.id + '-fg)">' +
+        icon(ico, 18) +
+        "</button>" +
+        '  <label for="team-name-' + eq.id + '" style="min-width:60px;font-weight:700">Eq. ' + eq.id + "</label>" +
         '  <input id="team-name-' + eq.id + '" name="team-' + eq.id + '" type="text" maxlength="24" value="' + esc(eq.nombre) + '" required>' +
         "</div>"
       );
     }).join("") +
-    '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">' +
+    '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">' +
+    '  <button id="btn-randomize-icons" type="button" class="btn btn-secondary">' + icon("shuffle", 16) + "<span>Mezclar iconos</span></button>" +
     '  <button type="submit" class="btn btn-primary">Guardar</button>' +
     "</div>";
 
@@ -367,6 +380,35 @@
   }
 
   if (modalFormEl) {
+    modalFormEl.addEventListener("click", function (ev) {
+      const iconBtn = ev.target.closest("[data-team-icon-btn]");
+      if (iconBtn) {
+        const pool = CazaApp.TEAM_ICON_POOL || ["rocket"];
+        const allBtns = Array.from(modalFormEl.querySelectorAll("[data-team-icon-btn]"));
+        const otherUsed = new Set(
+          allBtns.filter(function (b) { return b !== iconBtn; }).map(function (b) { return b.dataset.teamIcon; })
+        );
+        const currentIcon = iconBtn.dataset.teamIcon;
+        const candidates = pool.filter(function (ic) { return ic !== currentIcon && !otherUsed.has(ic); });
+        const pickFrom = candidates.length > 0 ? candidates : pool.filter(function (ic) { return ic !== currentIcon; });
+        const nextIcon = pickFrom[Math.floor(Math.random() * pickFrom.length)] || currentIcon;
+        iconBtn.dataset.teamIcon = nextIcon;
+        iconBtn.innerHTML = icon(nextIcon, 18);
+        return;
+      }
+
+      const rndBtn = ev.target.closest("#btn-randomize-icons");
+      if (rndBtn) {
+        const allBtns = Array.from(modalFormEl.querySelectorAll("[data-team-icon-btn]"));
+        const nextIcons = CazaApp.pickRandomTeamIcons ? CazaApp.pickRandomTeamIcons(allBtns.length) : [];
+        allBtns.forEach(function (btn, idx) {
+          const ic = nextIcons[idx] || btn.dataset.teamIcon;
+          btn.dataset.teamIcon = ic;
+          btn.innerHTML = icon(ic, 18);
+        });
+      }
+    });
+
     modalFormEl.addEventListener("submit", function (ev) {
       ev.preventDefault();
       CazaApp.pushUndoSnapshot(state, Date.now());
@@ -374,6 +416,10 @@
         const input = modalFormEl.querySelector('#team-name-' + eq.id);
         if (input && input.value.trim()) {
           eq.nombre = input.value.trim();
+        }
+        const iconBtn = modalFormEl.querySelector('[data-team-icon-btn="' + eq.id + '"]');
+        if (iconBtn && iconBtn.dataset.teamIcon) {
+          eq.icono = iconBtn.dataset.teamIcon;
         }
       });
       closeTeamsModal();
@@ -402,7 +448,7 @@
 
     topbarEl.innerHTML =
       '<div class="topbar-group">' +
-      '  <button id="btn-open-projector" type="button" class="btn ' + (connected ? "btn-secondary" : "btn-warning") + '">' +
+      '  <button id="btn-open-projector" type="button" class="btn ' + (connected ? "btn-connected" : "btn-warning") + '">' +
       (connected
         ? '<span class="conn-dot is-online" aria-hidden="true"></span><span>Proyector conectado</span>'
         : icon("external-link", 16) + "<span>Abrir Proyector</span>") +
@@ -449,7 +495,7 @@
       const isPicked = activeSet.has(eq.id);
       return (
         "<tr" + (isPicked ? ' style="background:var(--team-' + eq.id + '-soft);font-weight:700;"' : "") + ">" +
-        '  <td><span class="team-dot-sm" style="background:var(--team-' + eq.id + ')"></span>' + esc(eq.nombre) + "</td>" +
+        '  <td><span class="team-cell">' + teamBadge(eq, 14) + "<span>" + esc(eq.nombre) + "</span></span></td>" +
         '  <td class="tabular-nums">' + eq.puntajeTotal + " pts</td>" +
         '  <td class="tabular-nums">' + item.nivel + "</td>" +
         "  <td>" + esc(item.estadoSorteo) + "</td>" +
@@ -461,9 +507,12 @@
 
     const checkListHtml = state.equipos.map(function (eq) {
       const checked = manualOverrideIds.has(eq.id) ? " checked" : "";
-      return '<label><input type="checkbox" data-manual-team="' + eq.id + '"' + checked + "> " + esc(eq.nombre) + "</label>";
+      return '<label><input type="checkbox" data-manual-team="' + eq.id + '"' + checked + "> " + teamBadge(eq, 13) + "<span>" + esc(eq.nombre) + "</span></label>";
     }).join("");
 
+    const requiredManual = state.rondaActiva === 5 ? 2 : 3;
+    const manualCount = manualOverrideIds.size;
+    const manualReady = state.rondaActiva === 5 ? manualCount >= 2 : manualCount === 3;
     const canProject = state.equiposActivosRonda && state.equiposActivosRonda.length >= (state.rondaActiva === 5 ? 2 : 3);
 
     return (
@@ -477,14 +526,14 @@
       "  </section>" +
       '  <aside class="panel-card control-stack">' +
       '    <h2 class="panel-title">Sorteo</h2>' +
-      '    <button id="btn-run-draw" type="button" class="btn btn-primary">' + icon("shuffle", 16) +
+      '    <button id="btn-run-draw" type="button" class="btn ' + (canProject ? "btn-secondary" : "btn-primary") + '">' + icon("shuffle", 16) +
       "<span>" + (canProject ? "Re-sortear (S)" : "Sortear (S)") + "</span></button>" +
       '    <button id="btn-project-challenge" type="button" class="btn btn-success"' + (!canProject ? " disabled" : "") + ">" +
       icon("play", 16) + "<span>Iniciar ronda</span></button>" +
       '    <details class="manual-override-box">' +
       "      <summary>Selección manual</summary>" +
       '      <div class="manual-checks">' + checkListHtml + "</div>" +
-      '      <button id="btn-apply-manual" type="button" class="btn btn-secondary btn-sm">Aplicar</button>' +
+      '      <button id="btn-apply-manual" type="button" class="btn ' + (manualReady ? "btn-primary" : "btn-secondary") + ' btn-sm"' + (!manualReady ? " disabled" : "") + ">Aplicar (" + manualCount + "/" + requiredManual + ")</button>" +
       "    </details>" +
       "  </aside>" +
       "</div>"
@@ -515,9 +564,9 @@
 
       return (
         '<div class="team-pick-row">' +
-        '  <button type="button" class="btn team-pick-btn' + (isSelected ? " is-selected" : "") + '" style="--team-accent: var(--team-' + eq.id + ')" data-select-team="' + eq.id + '"' + (disabled ? " disabled" : "") + ">" +
-        "    <span>[" + (idx + 1) + "] " + esc(eq.nombre) + "</span>" +
-        '    <span class="tabular-nums">' + badge + "</span>" +
+        '  <button type="button" class="btn team-pick-btn' + (isSelected ? " is-selected" : "") + (st === "enfriamiento" ? " is-cooldown" : (st === "topeAlcanzado" ? " is-capped" : "")) + '" style="--team-accent: var(--team-' + eq.id + "); --team-soft: var(--team-" + eq.id + '-soft)" data-select-team="' + eq.id + '"' + (disabled ? " disabled" : "") + ">" +
+        '    <span class="team-cell">' + teamBadge(eq, 14) + "<span>[" + (idx + 1) + "] " + esc(eq.nombre) + "</span></span>" +
+        '    <span class="tabular-nums team-pick-badge">' + badge + "</span>" +
         "  </button>" +
         (st === "enfriamiento"
           ? '<button type="button" class="btn btn-secondary btn-sm" data-clear-cooldown="' + eq.id + '">Anular</button>'
@@ -598,13 +647,20 @@
     const quickWaitBtns = activeIds.map(function (eqId) {
       const eq = equiposById[eqId];
       if (!eq) return "";
-      return '<button type="button" class="btn btn-secondary btn-sm" data-quick-wait="' + eqId + '">+15s ' + esc(eq.nombre) + "</button>";
+      const st = CazaApp.getTeamRoundStatus(state, eqId, nowMs);
+      const isDisabled = st !== "activo";
+      return (
+        '<button type="button" class="btn btn-warning-soft btn-sm" data-quick-wait="' + eqId + '"' + (isDisabled ? " disabled" : "") + ">" +
+        teamBadge(eq, 12) + "<span>+15s " + esc(eq.nombre) + "</span></button>"
+      );
     }).join("");
 
     const allFound = liveFaults.every(function (f) { return f.estado === "descubierta"; });
+    const hasHiddenFaults = liveFaults.some(function (f) { return f.estado === "oculta"; });
     const nextActionBtn = round.numero === 5
-      ? '<button id="btn-go-podio" type="button" class="btn btn-primary">Ir a Podio</button>'
-      : '<button id="btn-go-repaso" type="button" class="btn ' + (allFound ? "btn-success" : "btn-primary") + '">Ir a Repaso</button>';
+      ? '<button id="btn-go-podio" type="button" class="btn ' + (!hasHiddenFaults ? "btn-success" : "btn-secondary") + '">Ir a Podio</button>'
+      : '<button id="btn-go-repaso" type="button" class="btn ' + (!hasHiddenFaults ? "btn-success" : "btn-secondary") + '">Ir a Repaso</button>';
+    const timerBtnCls = state.temporizador.corriendo ? "btn-warning" : "btn-success";
 
     return (
       '<div class="ronda-console-grid">' +
@@ -633,7 +689,7 @@
       '  <aside class="panel-card control-stack">' +
       '    <h2 class="panel-title">Reloj</h2>' +
       '    <div id="console-clock" class="' + clockCls + '">' + CazaApp.formatClock(sec) + "</div>" +
-      '    <button id="btn-toggle-timer" type="button" class="btn btn-primary">' +
+      '    <button id="btn-toggle-timer" type="button" class="btn ' + timerBtnCls + '"' + (sec <= 0 ? " disabled" : "") + ">" +
       icon(state.temporizador.corriendo ? "pause" : "play", 16) +
       "<span>" + (state.temporizador.corriendo ? "Pausar (P)" : "Iniciar (P)") + "</span></button>" +
       '    <div class="control-grid-2">' +
@@ -642,7 +698,7 @@
       "    </div>" +
       '    <div class="step-label" style="margin-top:6px;">Espera 15 s</div>' +
       '    <div class="control-stack">' + quickWaitBtns + "</div>" +
-      '    <button id="btn-reveal-pending" type="button" class="btn btn-danger" style="margin-top:6px;">Revelar pendientes</button>' +
+      '    <button id="btn-reveal-pending" type="button" class="btn btn-danger" style="margin-top:6px;"' + (!hasHiddenFaults ? " disabled" : "") + ">Revelar pendientes</button>" +
       nextActionBtn +
       "  </aside>" +
       "</div>"
@@ -658,7 +714,7 @@
       return (
         "<tr>" +
         '  <td class="tabular-nums">' + (idx + 1) + ".º</td>" +
-        '  <td><span class="team-dot-sm" style="background:var(--team-' + eq.id + ')"></span>' + esc(eq.nombre) + "</td>" +
+        '  <td><span class="team-cell">' + teamBadge(eq, 14) + "<span>" + esc(eq.nombre) + "</span></span></td>" +
         '  <td class="tabular-nums">' + eq.rondasJugadas + "</td>" +
         '  <td class="tabular-nums">' + eq.faltasPorRonda.join(" / ") + "</td>" +
         '  <td class="tabular-nums"><strong>' + eq.puntajeTotal + " pts</strong></td>" +
@@ -692,7 +748,7 @@
     const tiedStrict = CazaApp.detectarEmpatePrimerLugar(state.equipos, state.ganadorMuerteSubitaId);
 
     const listHtml = sorted.map(function (eq, idx) {
-      return "<li><strong>" + (idx + 1) + ".º " + esc(eq.nombre) + "</strong> — " + eq.puntajeTotal + " pts</li>";
+      return '<li style="margin-bottom:6px;"><span class="team-cell">' + teamBadge(eq, 14) + "<strong>" + (idx + 1) + ".º " + esc(eq.nombre) + "</strong> — " + eq.puntajeTotal + " pts</span></li>";
     }).join("");
 
     return (
@@ -821,6 +877,15 @@
       const id = Number(input.dataset.manualTeam);
       if (input.checked) manualOverrideIds.add(id);
       else manualOverrideIds.delete(id);
+      const applyBtn = document.getElementById("btn-apply-manual");
+      if (applyBtn) {
+        const req = state.rondaActiva === 5 ? 2 : 3;
+        const cnt = manualOverrideIds.size;
+        const ok = state.rondaActiva === 5 ? cnt >= 2 : cnt === 3;
+        applyBtn.disabled = !ok;
+        applyBtn.className = "btn " + (ok ? "btn-primary" : "btn-secondary") + " btn-sm";
+        applyBtn.textContent = "Aplicar (" + cnt + "/" + req + ")";
+      }
     }
   });
 
@@ -940,10 +1005,10 @@
         } else {
           // Refrescar solo etiqueta de segundos en botones sin destruir foco
           cooledIds.forEach(function (idStr) {
-            const btn = mainEl.querySelector('[data-select-team="' + idStr + '"] span:last-child');
-            if (btn) {
+            const badgeEl = mainEl.querySelector('[data-select-team="' + idStr + '"] .team-pick-badge');
+            if (badgeEl) {
               const rem = CazaApp.getCooldownRemainingSec(state.enfriamientos, Number(idStr), now);
-              btn.textContent = "Espera " + rem + "s";
+              badgeEl.textContent = "Espera " + rem + "s";
             }
           });
         }
