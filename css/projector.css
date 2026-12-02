@@ -1,0 +1,925 @@
+/* Proyector 1920x1080 sin scroll — "Caza de la falta" (docs/ART.md v1.0) */
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.projector-viewport {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-canvas);
+}
+
+.projector-stage {
+  width: 1920px;
+  height: 1080px;
+  padding: 32px 40px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transform-origin: center center;
+}
+
+.stage-inner {
+  width: 1840px;
+  height: 1016px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------------- 1. LOBBY ---------------- */
+.screen-lobby {
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.lobby-title {
+  margin: 0;
+  font-size: var(--fs-lobby-title);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+/* ---------------- 2. SORTEO PRE-RONDA ---------------- */
+.screen-sorteo {
+  justify-content: center;
+}
+
+.sorteo-header {
+  height: 112px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.sorteo-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.sorteo-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.sorteo-cards {
+  height: 740px;
+  margin: 32px 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 592px);
+  gap: 32px;
+}
+
+.sorteo-cards.is-sudden-death {
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+}
+
+.sorteo-card {
+  height: 740px;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background-color: var(--bg-surface);
+  border: 3px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition: border-color var(--transition-ui), background-color var(--transition-ui);
+}
+
+.sorteo-card.is-pending {
+  background-color: var(--status-muted-bg);
+}
+
+.sorteo-card.is-rolling {
+  border-color: var(--accent-primary);
+}
+
+.sorteo-card.is-locked {
+  border-color: var(--card-accent, var(--accent-primary));
+  background-color: var(--bg-surface);
+}
+
+.sorteo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background-color: var(--card-accent, var(--status-muted-bg));
+  color: var(--card-fg, var(--text-primary));
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.sorteo-team-name {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sorteo-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* ---------------- 3. VISTA DE RONDA (2 COLUMNAS) ---------------- */
+.round-topbar {
+  height: 88px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.round-id-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.round-badge {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.round-badge.is-sudden-death {
+  background-color: var(--status-danger);
+  color: var(--status-danger-fg);
+}
+
+.round-title-text {
+  font-size: var(--fs-round-title);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fault-pills {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.fault-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--border-strong);
+  background-color: var(--status-muted-bg);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fault-pill.is-discovered {
+  border-color: var(--pill-accent);
+  background-color: var(--pill-accent);
+  color: var(--pill-fg);
+}
+
+.fault-pill.is-revealed {
+  border-color: var(--status-danger);
+  background-color: var(--status-danger-soft);
+  color: var(--text-primary);
+}
+
+.round-clock-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.eval-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-warning);
+  color: var(--status-warning-fg);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.clock-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface-alt);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-clock);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.clock-box.is-warning {
+  border-color: var(--status-warning);
+  background-color: var(--status-warning-soft);
+  color: var(--text-primary);
+}
+
+.clock-box.is-danger {
+  border-color: var(--status-danger);
+  background-color: var(--status-danger);
+  color: var(--status-danger-fg);
+}
+
+.clock-sublabel {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+/* Cuerpo 2 columnas (760 px exactos) */
+.round-body {
+  height: 760px;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 690px 1126px;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.spec-panel {
+  width: 690px;
+  height: 760px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.spec-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spec-challenge-title {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.18;
+}
+
+.spec-context {
+  margin: 0;
+  font-size: var(--fs-spec-body);
+  line-height: 1.28;
+  color: var(--text-primary);
+}
+
+.spec-io-box {
+  padding: 8px 12px;
+  background-color: var(--bg-surface-alt);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.spec-io-box strong {
+  color: var(--text-primary);
+}
+
+.spec-rules-heading {
+  margin: 2px 0 4px 0;
+  font-size: var(--fs-spec-heading);
+  font-weight: 700;
+  line-height: 1.18;
+}
+
+.spec-rules-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 22px;
+  line-height: 1.24;
+}
+
+.ieee-legend {
+  padding-top: 8px;
+  border-top: 2px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ieee-legend-title {
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.ieee-legend-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ieee-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface-alt);
+  font-size: var(--fs-ieee-legend);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+/* Panel derecho de código (1126 x 760 px) */
+.code-panel {
+  width: 1126px;
+  height: 760px;
+  padding: 22px 16px 14px 16px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.code-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.code-line {
+  position: relative;
+  height: 38px;
+  line-height: 38px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 12px;
+  border-radius: 4px;
+}
+
+.code-line.is-discovered {
+  background-color: var(--line-soft);
+  box-shadow: inset 6px 0 0 var(--line-accent);
+  border-radius: 0;
+}
+
+.code-line.is-discovered.is-fault-start {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.code-line.is-discovered.is-fault-end {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.code-line.is-revealed {
+  background-color: var(--status-danger-soft);
+  box-shadow: inset 6px 0 0 var(--status-danger);
+}
+
+.line-num {
+  width: 48px;
+  margin-right: 16px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-line-num);
+  font-weight: 700;
+  line-height: 38px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.line-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  font-weight: 500;
+  line-height: 38px;
+  white-space: pre;
+  color: var(--text-primary);
+}
+
+.tok-kw {
+  color: var(--code-keyword);
+  font-weight: 700;
+}
+
+.tok-lit {
+  color: var(--code-literal);
+  font-weight: 500;
+}
+
+.tok-str {
+  color: var(--code-string);
+  font-weight: 600;
+}
+
+.tok-op {
+  color: var(--code-operator);
+  font-weight: 600;
+}
+
+.line-badge {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.line-badge.badge-top-edge {
+  top: -18px;
+  padding: 3px 10px;
+  font-size: 14px;
+  transform: none;
+}
+
+.line-badge-discovered {
+  background-color: var(--line-accent);
+  color: var(--line-fg);
+}
+
+.line-badge-revealed {
+  background-color: var(--status-danger);
+  color: var(--status-danger-fg);
+}
+
+/* Franja inferior (136 px exactos, solo equipos activos) */
+.active-teams-bar {
+  height: 136px;
+  display: grid;
+  grid-template-columns: repeat(3, 600px);
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.active-teams-bar.is-sudden-death {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.team-strip-card {
+  height: 136px;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 3px solid var(--card-accent);
+  border-radius: var(--radius-md);
+  transition: opacity var(--transition-ui), border-color var(--transition-ui);
+}
+
+.team-strip-card.is-cooldown {
+  opacity: 0.90;
+  border-color: var(--status-warning);
+}
+
+.team-strip-card.is-capped {
+  background-color: var(--status-muted-bg);
+  border-color: var(--border-strong);
+}
+
+.team-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.team-strip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-team-card);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+.team-strip-score {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.team-strip-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.team-cap-pill {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background-color: var(--bg-surface-alt);
+  border: 2px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.team-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.team-status-label.is-active {
+  color: var(--status-success);
+}
+
+.team-status-label.is-cooldown {
+  color: var(--status-warning);
+}
+
+.team-status-label.is-capped {
+  color: var(--text-secondary);
+}
+
+.cooldown-track {
+  width: 180px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--status-muted-bg);
+  overflow: hidden;
+}
+
+.cooldown-fill {
+  height: 100%;
+  background-color: var(--status-warning);
+}
+
+/* ---------------- 4. CIERRE DE RONDA ---------------- */
+.cierre-header {
+  height: 88px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.cierre-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.cierre-subtitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Sub-vista A: Repaso técnico (3 tarjetas x 288 px + 2x20 = 904 px) */
+.repaso-list {
+  height: 904px;
+  margin: 24px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.repaso-card {
+  height: 288px;
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-left: 10px solid var(--card-accent, var(--status-danger));
+  border-radius: var(--radius-md);
+}
+
+.repaso-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.repaso-tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.repaso-winner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: var(--card-accent, var(--status-danger));
+  color: var(--card-fg, var(--status-danger-fg));
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.repaso-desc {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.repaso-example {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr 0.9fr;
+  gap: 16px;
+  padding: 12px 16px;
+  background-color: var(--bg-surface-alt);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Sub-vista B: Tabla general (88 + 20 + 56 + 12 + 828 = 1004 px) */
+.tabla-head-row {
+  height: 56px;
+  margin-top: 20px;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 100px 1fr 220px 180px 200px 240px;
+  align-items: center;
+  background-color: var(--bg-surface-alt);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.tabla-rows {
+  height: 828px;
+  margin-top: 12px;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabla-row {
+  height: 128px;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 100px 1fr 220px 180px 200px 240px;
+  align-items: center;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-left: 10px solid var(--card-accent);
+  border-radius: var(--radius-sm);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tabla-pos {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.tabla-team {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tabla-delta {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  color: var(--status-success);
+}
+
+.tabla-total {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* ---------------- 5. PODIO FINAL (96 + 28 + 580 + 32 + 280 = 1016 px) ---------------- */
+.podio-header {
+  height: 96px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.podio-header h1 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+.podio-tiebreak-chip {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: var(--status-warning-soft);
+  border: 2px solid var(--status-warning);
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.podio-stage {
+  height: 580px;
+  margin-top: 28px;
+  margin-bottom: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 28px;
+}
+
+.podio-block {
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background-color: var(--bg-surface);
+  border: 4px solid var(--card-accent);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.podio-block.rank-1 {
+  height: 580px;
+  background-color: var(--bg-surface);
+}
+
+.podio-block.rank-2 {
+  height: 470px;
+}
+
+.podio-block.rank-3 {
+  height: 400px;
+}
+
+.podio-rank-pill {
+  padding: 8px 22px;
+  border-radius: 999px;
+  background-color: var(--card-accent);
+  color: var(--card-fg);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.podio-team-name {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+}
+
+.podio-team-score {
+  font-family: var(--font-mono);
+  font-size: 46px;
+  font-weight: 800;
+}
+
+.podio-rest-grid {
+  height: 280px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.podio-rest-card {
+  height: 280px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-top: 8px solid var(--card-accent);
+  border-radius: var(--radius-md);
+}
+
+.podio-rest-rank {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.podio-rest-name {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.podio-rest-score {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 800;
+}

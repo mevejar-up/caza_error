@@ -1,0 +1,221 @@
+/* Design Tokens oficiales — "Caza de la falta" (docs/ART.md v1.0)
+ * 100% offline: @font-face locales con fallback de sistema de alta legibilidad.
+ */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: local("Atkinson Hyperlegible"), local("AtkinsonHyperlegible-Regular"), url("../assets/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: local("Atkinson Hyperlegible SemiBold"), local("AtkinsonHyperlegible-SemiBold"), url("../assets/fonts/AtkinsonHyperlegible-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: local("Atkinson Hyperlegible Bold"), local("AtkinsonHyperlegible-Bold"), url("../assets/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: local("Atkinson Hyperlegible ExtraBold"), local("AtkinsonHyperlegible-ExtraBold"), url("../assets/fonts/AtkinsonHyperlegible-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: local("JetBrains Mono Medium"), local("JetBrainsMono-Medium"), url("../assets/fonts/JetBrainsMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: local("JetBrains Mono Bold"), local("JetBrainsMono-Bold"), url("../assets/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="claro"] {
+  /* Tipografía */
+  --font-sans: "Atkinson Hyperlegible", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+
+  /* Escala fija Proyector 1920x1080 */
+  --fs-lobby-title: 84px;
+  --fs-lobby-cta: 36px;
+  --fs-clock: 48px;
+  --fs-round-title: 28px;
+  --fs-code: 28px;
+  --fs-line-num: 22px;
+  --fs-spec-heading: 23px;
+  --fs-spec-body: 26px;
+  --fs-ieee-legend: 16px;
+  --fs-team-card: 26px;
+
+  /* Paleta Modo Claro (Default, >= 12:1) */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F1F5F9;
+  --border-strong: #CBD5E1;
+  --border-focus: #0F172A;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --accent-primary: #1D4ED8;
+  --accent-primary-fg: #FFFFFF;
+
+  /* Estados semánticos */
+  --status-success: #15803D;
+  --status-success-fg: #FFFFFF;
+  --status-success-soft: #DCFCE7;
+  --status-warning: #B45309;
+  --status-warning-fg: #FFFFFF;
+  --status-warning-soft: #FEF3C7;
+  --status-danger: #B91C1C;
+  --status-danger-fg: #FFFFFF;
+  --status-danger-soft: #FEE2E2;
+  --status-muted-bg: #E2E8F0;
+
+  /* Paleta oficial de los 7 equipos */
+  --team-1: #1D4ED8;
+  --team-1-soft: #DBEAFE;
+  --team-1-fg: #FFFFFF;
+
+  --team-2: #0F766E;
+  --team-2-soft: #CCFBF1;
+  --team-2-fg: #FFFFFF;
+
+  --team-3: #B45309;
+  --team-3-soft: #FEF3C7;
+  --team-3-fg: #FFFFFF;
+
+  --team-4: #7C3AED;
+  --team-4-soft: #EDE9FE;
+  --team-4-fg: #FFFFFF;
+
+  --team-5: #BE123C;
+  --team-5-soft: #FFE4E6;
+  --team-5-fg: #FFFFFF;
+
+  --team-6: #0369A1;
+  --team-6-soft: #E0F2FE;
+  --team-6-fg: #FFFFFF;
+
+  --team-7: #3F6212;
+  --team-7-soft: #ECFCCB;
+  --team-7-fg: #FFFFFF;
+
+  /* Resaltador de sintaxis (4 tonos sobrios) */
+  --code-keyword: #1E3A8A;
+  --code-literal: #9A3412;
+  --code-string: #065F46;
+  --code-operator: #334155;
+
+  /* Movimiento */
+  --transition-ui: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
+
+[data-theme="oscuro"] {
+  --bg-canvas: #0B1220;
+  --bg-surface: #111C31;
+  --bg-surface-alt: #17253F;
+  --border-strong: #334155;
+  --border-focus: #F8FAFC;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --accent-primary: #60A5FA;
+  --accent-primary-fg: #0B1220;
+
+  --status-success: #4ADE80;
+  --status-success-fg: #0B1220;
+  --status-success-soft: #143D28;
+  --status-warning: #FBBF24;
+  --status-warning-fg: #0B1220;
+  --status-warning-soft: #452A0A;
+  --status-danger: #F87171;
+  --status-danger-fg: #0B1220;
+  --status-danger-soft: #4C1320;
+  --status-muted-bg: #1E293B;
+
+  --team-1: #60A5FA;
+  --team-1-soft: #1E3A5F;
+  --team-1-fg: #0B1220;
+
+  --team-2: #2DD4BF;
+  --team-2-soft: #134E4A;
+  --team-2-fg: #0B1220;
+
+  --team-3: #FBBF24;
+  --team-3-soft: #452A0A;
+  --team-3-fg: #0B1220;
+
+  --team-4: #C084FC;
+  --team-4-soft: #3B1D6E;
+  --team-4-fg: #0B1220;
+
+  --team-5: #FB7185;
+  --team-5-soft: #4C1327;
+  --team-5-fg: #0B1220;
+
+  --team-6: #38BDF8;
+  --team-6-soft: #0C3B5E;
+  --team-6-fg: #0B1220;
+
+  --team-7: #A3E635;
+  --team-7-soft: #233B0E;
+  --team-7-fg: #0B1220;
+
+  --code-keyword: #93C5FD;
+  --code-literal: #FDBA74;
+  --code-string: #6EE7B7;
+  --code-operator: #CBD5E1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.icon svg {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

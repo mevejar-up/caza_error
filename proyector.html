@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caza de la falta — Proyector</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/projector.css">
+</head>
+<body>
+  <div id="projector-viewport" class="projector-viewport">
+    <main id="projector-stage" class="projector-stage" aria-live="polite"></main>
+  </div>
+
+  <!-- Orden estricto de scripts públicos (solo estado sanitizado) -->
+  <script defer src="js/data/catalogs.js"></script>
+  <script defer src="js/core/highlighter.js"></script>
+  <script defer src="js/core/sync.js"></script>
+  <script defer src="js/views/projector-renderer.js"></script>
+</body>
+</html>
