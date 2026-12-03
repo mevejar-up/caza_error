@@ -92,6 +92,8 @@
   --water-fill: rgba(8, 145, 178, 0.22);
   --water-solid: #0891B2;
   --water-deep: #0C3B54;
+  --brand-dry: #0C3B54;
+  --brand-wet: #0891B2;
   --water-bubble: rgba(8, 145, 178, 0.6);
   --status-muted-bg: #E2E8F0;
 
@@ -159,6 +161,8 @@
   --water-fill: rgba(34, 211, 238, 0.2);
   --water-solid: #22D3EE;
   --water-deep: #020617;
+  --brand-dry: #F8FAFC;
+  --brand-wet: #22D3EE;
   --water-bubble: rgba(165, 243, 252, 0.65);
   --status-muted-bg: #1E293B;
 

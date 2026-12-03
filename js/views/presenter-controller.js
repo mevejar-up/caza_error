@@ -462,6 +462,7 @@
 
     topbarEl.innerHTML =
       '<div class="topbar-group">' +
+      CazaApp.brandHtml({ size: "sm", level: 50, className: "topbar-brand" }) +
       '  <button id="btn-open-projector" type="button" class="btn ' + (connected ? "btn-connected" : "btn-warning") + '">' +
       (connected
         ? '<span class="conn-dot is-online" aria-hidden="true"></span><span>Proyector conectado</span>'

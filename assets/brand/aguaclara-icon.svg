@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+  <defs>
+    <clipPath id="w"><path d="M-28 0 Q-21 -3 -14 0 T0 0 Q7 -3 14 0 T28 0 Q35 -3 42 0 T56 0 Q63 -3 70 0 T84 0 Q91 -3 98 0 T112 0 Q119 -3 126 0 T140 0 V300 H-28Z" transform="translate(0 92)"/></clipPath>
+  </defs>
+  <path d="M60 8 C60 8 20 62 20 90 a40 40 0 0 0 80 0 C100 62 60 8 60 8Z" fill="#FFFFFF" stroke="#0891B2" stroke-width="7"/>
+  <g font-family="Atkinson Hyperlegible, Segoe UI, Arial, sans-serif" font-weight="800" font-size="40" text-anchor="middle" letter-spacing="-1">
+    <text x="60" y="104" fill="#0C3B54">AC</text>
+    <text x="60" y="104" fill="#0891B2" clip-path="url(#w)">AC</text>
+  </g>
+</svg>

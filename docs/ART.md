@@ -288,6 +288,21 @@ Osciladores `AudioContext` con envolvente suave (`gain <= 0.12`, cero archivos `
 - **Técnicas:** tachado rojo y píldora al `45 %` si ya no quedan; franjas del color del equipo por cada acierto.
 - El agua es un solo elemento: la ola es una máscara del propio cuerpo, así nunca se superponen dos capas translúcidas (un único tono). Todo se desactiva con `prefers-reduced-motion`; la fase de las animaciones se conserva al regenerar el HTML.
 
+### 5.5 Marca AguaClara · "Nivel de agua"
+- **Construcción:** el nombre en Atkinson Hyperlegible `800` dos veces: seco (`--brand-dry`) y mojado (`--brand-wet`) recortado por una onda (`js/core/brand.js`, `css/brand.css`). Claro: `#0C3B54` / `#0891B2`; oscuro: `#F8FAFC` / `#22D3EE`.
+- **Nivel:** en el proyector sigue el avance de la actividad, del `15 %` (Título) al `85 %` (Podio); nunca vacío ni lleno. En la consola y el ícono queda fijo al `50 %`.
+- **Onda:** desplazamiento de `2,4 s` como el reloj, sin burbujas ni brillos; quieta con `prefers-reduced-motion`.
+
+| Tamaño | Alto | Onda | Dónde |
+| :--- | :---: | :--- | :--- |
+| `lg` | `132 px` | completa | Título (Lobby), sobre "CAZA DE LA FALTA" |
+| `md` | `52 px` | suave | Sorteo (sobre la cabecera) y cabecera del Podio |
+| `mono` | `64 px` | suave | Barra de ronda, antes de la etiqueta de ronda |
+| `sm` | `26 px` | recta | Barra superior de la consola |
+| Ícono | — | recta | Pestaña de ambas páginas (`assets/brand/aguaclara-icon.svg`) |
+
+- **Reglas:** margen libre igual a la altura de la "C"; no estirar, rotar ni recolorear fuera de los dos temas; siempre sobre fondo liso de página o panel.
+
 ## 6. Mapa definitivo de atajos de teclado (Operación normal + Plan B)
 
 Todos los atajos se ignoran automáticamente si el foco está en un `<input>` o `<textarea>` editable.

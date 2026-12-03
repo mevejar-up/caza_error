@@ -35,6 +35,7 @@ caza_error/
 │   │   ├── selector.js             # Algoritmo de sorteo ponderado de 3 equipos
 │   │   ├── scoring.js              # Puntuación, tope 2/2, enfriamientos 15 s y desempates
 │   │   ├── highlighter.js          # Resaltador propio de pseudocódigo en español
+│   │   ├── brand.js                # Logotipo AguaClara "Nivel de agua" (brandHtml, setBrandLevel)
 │   │   └── audio.js                # Generador Web Audio API (4 efectos silenciables)
 │   └── views/
 │       ├── presenter-controller.js # Controlador de consola y validación privada
@@ -61,14 +62,16 @@ caza_error/
 7. `js/core/state.js`
 8. `js/core/sync.js`
 9. `js/core/audio.js`
-10. `js/views/presenter-controller.js`
+10. `js/core/brand.js`
+11. `js/views/presenter-controller.js`
 
 **En `proyector.html` (Proyector — sin datos privados):**
 1. `js/data/catalogs.js`
 2. `js/core/highlighter.js`
 3. `js/core/sync.js`
-4. `js/views/projector-renderer.js`
-5. `js/views/water-drip.js`
+4. `js/core/brand.js`
+5. `js/views/projector-renderer.js`
+6. `js/views/water-drip.js`
 
 ---
 

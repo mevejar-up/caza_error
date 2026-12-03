@@ -74,6 +74,17 @@ body {
   justify-content: center;
 }
 
+.sorteo-brand {
+  align-self: center;
+  margin-bottom: 8px;
+}
+
+.podio-brand {
+  margin-right: 12px;
+  padding-right: 24px;
+  border-right: 2px solid var(--border-strong);
+}
+
 .sorteo-header {
   height: 112px;
   padding: 0 28px;

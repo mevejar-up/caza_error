@@ -74,6 +74,11 @@
     return Math.min(1, Math.max(0, done / 4));
   }
 
+  // El logo nunca queda vacío ni lleno: del 15 % (Título) al 85 % (Podio).
+  function brandLevel(state) {
+    return 15 + 70 * activityProgress(state);
+  }
+
   CazaApp.getActivityProgress = function () {
     return activityProgress(currentState);
   };
@@ -87,9 +92,10 @@
     return Math.max(0, base - elapsed);
   }
 
-  function buildLobbyHtml() {
+  function buildLobbyHtml(state) {
     return (
       '<div class="stage-inner screen-lobby">' +
+      CazaApp.brandHtml({ size: "lg", level: brandLevel(state) }) +
       '  <h1 class="lobby-title">CAZA DE LA FALTA</h1>' +
       "</div>"
     );
@@ -139,6 +145,7 @@
     const roundLabel = isSuddenDeath ? "MUERTE SÚBITA" : "RONDA " + ronda.numero + " · " + String(ronda.dificultad || "").toUpperCase();
     return (
       '<div class="stage-inner screen-sorteo">' +
+      CazaApp.brandHtml({ size: "md", level: brandLevel(state), className: "sorteo-brand" }) +
       '  <header class="sorteo-header">' +
       '    <h1 class="sorteo-title">' + esc(roundLabel) + "</h1>" +
       '    <div class="sorteo-meta tabular-nums">' +
@@ -156,7 +163,7 @@
 
   function buildRondaHtml(state) {
     const ronda = state.rondaPublica;
-    if (!ronda) return buildLobbyHtml();
+    if (!ronda) return buildLobbyHtml(state);
 
     const equiposById = {};
     state.equipos.forEach(function (eq) { equiposById[eq.id] = eq; });
@@ -285,6 +292,7 @@
       '<div class="stage-inner screen-ronda">' +
       '  <header class="round-topbar">' +
       '    <div class="round-id-block">' +
+      CazaApp.brandHtml({ size: "mono", level: brandLevel(state) }) +
       '      <span class="round-badge' + (isSuddenDeath ? " is-sudden-death" : "") + '">' + esc(roundTag) + "</span>" +
       '      <span class="round-title-text">' + esc(ronda.dificultad || "") + "</span>" +
       "    </div>" +
@@ -492,7 +500,7 @@
 
     return (
       '<div class="stage-inner screen-podio">' +
-      '  <header class="podio-header">' + icon("trophy", 42) + "<h1>PODIO FINAL · CAZA DE LA FALTA</h1>" + suddenChip + "</header>" +
+      '  <header class="podio-header">' + CazaApp.brandHtml({ size: "md", level: brandLevel(state), className: "podio-brand" }) + icon("trophy", 42) + "<h1>PODIO FINAL · CAZA DE LA FALTA</h1>" + suddenChip + "</header>" +
       '  <section class="podio-stage">' +
       buildTopBlock(p2, sharedFirst ? 1 : 2, sharedFirst ? "1.er LUGAR" : "2.º LUGAR") +
       buildTopBlock(p1, 1, "1.er LUGAR") +
@@ -510,7 +518,7 @@
 
     let html = "";
     if (state.pantallaActual === "lobby") {
-      html = buildLobbyHtml();
+      html = buildLobbyHtml(state);
     } else if (state.pantallaActual === "sorteo") {
       html = buildSorteoHtml(state);
     } else if (state.pantallaActual === "ronda") {
@@ -520,7 +528,7 @@
     } else if (state.pantallaActual === "podio") {
       html = buildPodioHtml(state);
     } else {
-      html = buildLobbyHtml();
+      html = buildLobbyHtml(state);
     }
 
     stageEl.innerHTML = html;
@@ -588,6 +596,7 @@
         clockValEl.textContent = CazaApp.formatClock(sec);
         const waterEl = document.getElementById("proj-clock-water");
         if (waterEl) waterEl.style.height = clockFillPct(currentState, sec).toFixed(1) + "%";
+        CazaApp.setBrandLevel(stageEl, brandLevel(currentState));
         clockBoxEl.classList.toggle("is-warning", sec < 45 && sec >= 15);
         clockBoxEl.classList.toggle("is-danger", sec < 15);
       }

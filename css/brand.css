@@ -1,0 +1,26 @@
+/* Logotipo AguaClara · "Nivel de agua" (js/core/brand.js) */
+.brand {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.brand text {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.brand-dry { fill: var(--brand-dry); }
+.brand-wet { fill: var(--brand-wet); }
+
+.brand-drop {
+  fill: none;
+  stroke: var(--brand-wet);
+  stroke-width: 5;
+}
+
+.brand-lg { height: 132px; }
+.brand-md { height: 52px; }
+.brand-sm { height: 26px; }
+.brand-mono { height: 64px; }
