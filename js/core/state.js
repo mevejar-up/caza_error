@@ -34,6 +34,7 @@
       faltasEnRondaPorEquipo: {},
       puntosGanadosEnRondaPorEquipo: {},
       enfriamientos: {},
+      tecnicasFallidasPorRonda: {},
       rondasContabilizadas: [],
       ganadorMuerteSubitaId: null,
       temporizador: {
@@ -100,9 +101,19 @@
       };
     });
 
+    // Pista: técnicas que un equipo usó al fallar y que ya no tiene ninguna falta oculta.
+    const fallidas = (rondaObj && state.tecnicasFallidasPorRonda && state.tecnicasFallidasPorRonda[rondaObj.numero]) || [];
+    const tecnicasTachadas = fallidas.filter(function (clave) {
+      return !(rondaObj ? rondaObj.faltas : []).some(function (falta) {
+        const vivo = estadoFaltasRonda[falta.id] || {};
+        return (vivo.estado || falta.estado || "oculta") === "oculta" && falta.tipoFaltaIEEE === clave;
+      });
+    });
+
     return {
       pantallaActual: state.pantallaActual,
       subVistaCierre: state.subVistaCierre,
+      tecnicasTachadas: tecnicasTachadas,
       rondaActiva: state.rondaActiva,
       temaVisual: state.temaVisual,
       equipos: state.equipos.map(function (eq) {

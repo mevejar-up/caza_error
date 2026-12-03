@@ -32,13 +32,13 @@ Dentro del panel derecho de `760 px` de alto total:
 
 | Ronda | Líneas reales | Cálculo (`líneas × 38 px`) | Aire restante dentro de `716 px` | Estado |
 | :---: | :---: | :---: | :---: | :---: |
-| **R1** | `16` | `16 × 38 = 608 px` | `108 px` | Cero scroll |
-| **R2** | `14` | `14 × 38 = 532 px` | `184 px` | Cero scroll |
+| **R1** | `13` | `13 × 38 = 494 px` | `222 px` | Cero scroll |
+| **R2** | `15` | `15 × 38 = 570 px` | `146 px` | Cero scroll |
 | **R3** | `17` | `17 × 38 = 646 px` | `70 px` | Cero scroll |
 | **R4 (Peor caso vertical)** | **`18`** | **`18 × 38 = 684 px`** | **`32 px` de aire visual** | **Cero scroll** |
 | **R5 (Muerte Súbita)** | `11` | `11 × 38 = 418 px` | `298 px` | Cero scroll |
 
-### 1.4 Peor caso horizontal real (Ronda 1 `L01` — `52` caracteres)
+### 1.4 Peor caso horizontal real (Ronda 4 `L01` — `57` caracteres)
 Distribución horizontal dentro de `1840 px` útiles:
 - **Columna izquierda (`38%`):** `690 px`
 - **Gap entre columnas:** `24 px`
@@ -50,12 +50,11 @@ Dentro de la columna derecha (`1126 px` exteriores):
 - **Ancho interior neto para filas de código:** `1126 - 4 - 32 =` **`1090 px`**
 - **Columna de numeración (`01`–`18`):** `48 px` fijos + `16 px` de separación = **`64 px`**
 - **Texto en `JetBrains Mono` a `28 px`** (`avance ≈ 0.60 × 28 = 16.8 px/glifo`, `white-space: pre`):
-  - **R1 `L01` (peor caso real, `52` chars: `ALGORITMO calcularCompra(cant, precio, esEstudiante)`):**
-    `64 + (52 × 16.8) = 64 + 873.6 =` **`937.6 px <= 1090 px`** → **`152.4 px` de holgura** (cero salto de línea).
+  - **R4 `L01` (peor caso real, `57` chars: `ALGORITMO registrarPago(idSesion, idSol, fac, valor, dia)`):**
+    `64 + (57 × 16.8) = 64 + 957.6 =` **`1021.6 px <= 1090 px`** → **`68.4 px` de holgura** (cero salto de línea).
   - **Techo de contrato (`58` chars):** `64 + (58 × 16.8) = 1038.4 px <= 1090 px` → **`51.6 px` de holgura**.
-- **Espacio para badge de falta (`✓ F# · TIPO IEEE · Equipo X`):**
-  - En líneas con `<= 40` caracteres (`<= 736 px` desde el borde izquierdo, lo que cubre `12/13` faltas de `ROUNDS.md`, incluidas `L05` de R1 con `21` chars y `L09–L10` de R4 con `15` chars): el badge compacto (`max-width: 310 px`, `15 px` bold) se ubica a la derecha dentro de la misma fila (`position: absolute; right: 12px; top: 50%; transform: translateY(-50%)`).
-  - En líneas con `> 40` caracteres (como R2 `L01`, `50` chars = `904 px`): para no pisar el código ni envolver la línea, el badge se ancla en el borde superior derecho de la fila (`position: absolute; top: -13px; right: 12px; z-index: 2`), consumiendo `0 px` de alto en el flujo de filas.
+- **Espacio para badge de falta (`✓ F# · TÉCNICA · Equipo X`):**
+  - El badge va en el flujo de la fila, a la derecha del código (`margin-left: auto`, `max-width: 340 px`, `15 px` bold), sin superponerse a otra línea. Si no cabe completo, el texto se recorta con `…`. Peor caso: R1 `L03` (`43` chars) deja `266 px` libres para el badge.
 
 ---
 
@@ -85,13 +84,13 @@ Cada línea iluminada con `--team-N-soft` mantiene un contraste de texto base `>
 
 | Equipo | Token | Claro: Principal (`--team-N`) | Claro: Fondo suave (`--team-N-soft`) | Claro: Texto Badge (`--team-N-fg`) | Oscuro: Principal (`--team-N`) | Oscuro: Fondo suave (`--team-N-soft`) | Oscuro: Texto Badge (`--team-N-fg`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Equipo 1** | `--team-1` | `#1D4ED8` | `#DBEAFE` | `#FFFFFF` (`6.70:1`) | `#60A5FA` | `#1E3A5F` | `#0B1220` (`7.36:1`) |
-| **Equipo 2** | `--team-2` | `#0F766E` | `#CCFBF1` | `#FFFFFF` (`5.47:1`) | `#2DD4BF` | `#134E4A` | `#0B1220` (`10.06:1`) |
-| **Equipo 3** | `--team-3` | `#B45309` | `#FEF3C7` | `#FFFFFF` (`5.02:1`) | `#FBBF24` | `#452A0A` | `#0B1220` (`11.22:1`) |
-| **Equipo 4** | `--team-4` | `#7C3AED` | `#EDE9FE` | `#FFFFFF` (`5.70:1`) | `#C084FC` | `#3B1D6E` | `#0B1220` (`7.09:1`) |
-| **Equipo 5** | `--team-5` | `#BE123C` | `#FFE4E6` | `#FFFFFF` (`6.29:1`) | `#FB7185` | `#4C1327` | `#0B1220` (`6.96:1`) |
-| **Equipo 6** | `--team-6` | `#0369A1` | `#E0F2FE` | `#FFFFFF` (`5.93:1`) | `#38BDF8` | `#0C3B5E` | `#0B1220` (`8.74:1`) |
-| **Equipo 7** | `--team-7` | `#3F6212` | `#ECFCCB` | `#FFFFFF` (`7.08:1`) | `#A3E635` | `#233B0E` | `#0B1220` (`12.42:1`) |
+| **Grupo 1** | `--team-1` | `#1D4ED8` | `#DBEAFE` | `#FFFFFF` (`6.70:1`) | `#60A5FA` | `#1E3A5F` | `#0B1220` (`7.36:1`) |
+| **Grupo 2** | `--team-2` | `#0F766E` | `#CCFBF1` | `#FFFFFF` (`5.47:1`) | `#2DD4BF` | `#134E4A` | `#0B1220` (`10.06:1`) |
+| *(sin uso: Grupo 3 anfitrión)* | `--team-3` | `#B45309` | `#FEF3C7` | `#FFFFFF` (`5.02:1`) | `#FBBF24` | `#452A0A` | `#0B1220` (`11.22:1`) |
+| **Grupo 4** | `--team-4` | `#7C3AED` | `#EDE9FE` | `#FFFFFF` (`5.70:1`) | `#C084FC` | `#3B1D6E` | `#0B1220` (`7.09:1`) |
+| **Grupo 5** | `--team-5` | `#BE123C` | `#FFE4E6` | `#FFFFFF` (`6.29:1`) | `#FB7185` | `#4C1327` | `#0B1220` (`6.96:1`) |
+| **Grupo 6** | `--team-6` | `#0369A1` | `#E0F2FE` | `#FFFFFF` (`5.93:1`) | `#38BDF8` | `#0C3B5E` | `#0B1220` (`8.74:1`) |
+| **Grupo 7** | `--team-7` | `#3F6212` | `#ECFCCB` | `#FFFFFF` (`7.08:1`) | `#A3E635` | `#233B0E` | `#0B1220` (`12.42:1`) |
 
 ### 2.3 Paleta de 4 tonos sobrios para `highlighter.js`
 | Rol sintáctico | Token CSS | Tokens reconocidos | Claro (s/ `#FFFFFF`) | Oscuro (s/ `#111C31`) | Estilo |
@@ -117,8 +116,8 @@ Declarada mediante `@font-face` apuntando exclusivamente a `../assets/fonts/*.wo
 | Pseudocódigo (`01`–`18`) | `--fs-code` | Mono | `28 px` | `500` | `38 px` (`1.357`) | `white-space: pre` |
 | Numeración de línea (`01`–`18`) | `--fs-line-num` | Mono | `22 px` | `700` | `38 px` | `tabular-nums`, `width: 48px` |
 | Subtítulos de especificación | `--fs-spec-heading` | Sans | `24 px` | `700` | `1.25` | `margin-bottom: 6px` |
-| Contexto, Entradas/Salida y Reglas | `--fs-spec-body` | Sans | `22 px` | `400`/`600` | `1.32` | Máx. `3–4` reglas |
-| Leyenda 7 tipos IEEE (pie izq.) | `--fs-ieee-legend` | Sans | `16 px` | `600` | `1.25` | `gap: 6px` en píldoras |
+| Contexto, Recibe/Devuelve y Reglas | `--spec-fs` | Sans | `25 px` (contexto) y `23 px` (resto); baja hasta `18 px` solo si no cabe | `400` | `1.4` | Etiquetas `16 px` en mayúsculas; reglas con viñeta, sin numerar |
+| Técnicas (pie izq.) | `--fs-ieee-legend` | Sans | `19 px` | `700` | `1.2` | Cuadrícula de 3 × 2, `gap: 8px` |
 | Tarjetas de equipos activos (inf.) | `--fs-team-card` | Sans+Mono | `26 px` | `700` | `1.15` | `tabular-nums` |
 
 ---
@@ -163,24 +162,24 @@ Contiene **únicamente** título **"CAZA DE LA FALTA"** centrado y botón grande
 |                   |                                 |         [ 03:18 ]|
 +------------------------------------------------------------------------+ (gap 16)
 | +--------------------------+   +-------------------------------------+ |
-| | EvaluarStock (Experta)   |   | 01 ALGORITMO evaluarStock(...)      | |
+| | RegistrarPago (Experta)  |   | 01 ALGORITMO registrarPago(...)     | |
 | | CONTEXTO (<= 2 líneas)   |   | ...                                 | |
-| | ENTRADAS / SALIDA        |   | 08     stock <- stock + m           | |
-| | REGLAS (1..4)            |   | █ 09   SINO   [✓ F2·Lógica·Eq 2·09-10]| 760 px
-| |                          |   | █ 10     stock <- 0                 | |
-| | [Datos][Lógica][Cálculo] |   | ...                                 | |
-| | [Interfaz][Descr][Sint..]|   | 18 FIN                              | |
+| | RECIBE / DEVUELVE        |   | 08   FIN_SI                         | |
+| | REGLAS (1..4)            |   | █ 09   SI dia >= ...  [✓ F2·Valor límite·Eq 2]| 760 px
+| |                          |   |   10     fac.recargo <- 5000        | |
+| | [Valor límite][Robustez] |   | ...                                 | |
+| | [Partición][Tabla][...] |   | 18 FIN                              | |
 | +--------------------------+   +-------------------------------------+ |
 |     690 px (38% útil)                      1126 px (62% útil)          | (gap 16)
 +------------------------------------------------------------------------+
 | +--------------------+  +--------------------+  +--------------------+ |
-| | Equipo 2   250 pts |  | Equipo 5     0 pts |  | Equipo 7     0 pts | | 136 px
+| | Grupo 2    250 pts |  | Grupo 5      0 pts |  | Grupo 7      0 pts | | 136 px
 | | [1/2] · ● ACTIVO   |  | [0/2] · ESPERA 11s |  | [2/2] · TOPE 2/2   | |
 | +--------------------+  +--------------------+  +--------------------+ |
 +------------------------------------------------------------------------+
 ```
 - **Barra superior (`88 px`):** Título y puntaje, 3 cápsulas (`F1`–`F3` en `oculta`, `descubierta`, `reveladaSinPuntos`), cintillo `PAUSADO · EVALUANDO` (`--status-warning`, ícono pausa — ubicado dentro de la barra para **nunca tapar el código**) y reloj `04:00` (`normal` `--text-primary`, `< 45 s` `--status-warning`, `< 15 s` `--status-danger`).
-- **Columna izquierda (`690 × 760 px`, `padding: 16px 20px` → `728 px` útiles):** Título (`40 px`) + Contexto (`68 px`) + bloque `Entradas / Salida` (`116 px`) + `3–4` reglas numeradas (`348 px`) + leyenda fija al pie con los **7 tipos IEEE** (`Datos`, `Lógica`, `Cálculo/Cómputo` [etiqueta `Cálculo`], `Interfaz`, `Descripción`, `Sintaxis`, `Estándar` — `118 px`) + gaps (`38 px`) = `728 px`.
+- **Columna izquierda (`690 × 760 px`, `padding: 20px 24px`):** título, contexto, «Recibe» y «Devuelve» como texto corrido (sin recuadro) y reglas con viñeta, separados por `16 px`; abajo, las 6 técnicas en una cuadrícula de 3 × 2. `fitSpecPanel()` reduce `--spec-fs` de 1 en 1 (mínimo `18 px`) si el panel desborda.
 - **Columna derecha (`1126 × 760 px`) — Faltas simples y multilínea (`R4 F2` en `L09–L10`):**
   - Cada fila mide exactamente `38 px` de alto (`18 × 38 = 684 px <= 716 px`).
   - Se usa `box-shadow: inset 6px 0 0 var(--team-N)` en lugar de `border-left` físico para no desplazar ni `1 px` la alineación horizontal del texto.
@@ -190,7 +189,7 @@ Contiene **únicamente** título **"CAZA DE LA FALTA"** centrado y botón grande
 ### 3.4 Pantalla 4: `cierre` (2 sub-vistas: `repaso` y `tabla`)
 - **Sub-vista A (`repaso` — Repaso técnico):**
   - Barra superior (`88 px`) + gap (`20 px`) + **3 tarjetas horizontales** (`3 × 264 px + 2 × 16 px = 824 px`) + gap (`20 px`) + pie de estado (`64 px`) = **`1016 px` exactos**.
-  - Cada tarjeta muestra: badge `F#`, `Línea(s)` (ej. `L09–10`), `Tipo IEEE`, `descripcionFalta` (`≤ 120` chars), comparativa `Entrada → Fallido vs. Esperado`, y etiqueta del ganador (`Equipo X (+XXX pts)`) o `Sin capturar (Revelada)`.
+  - Cada tarjeta muestra: badge `F#`, `Línea(s)` (ej. `L09–10`), `Técnica`, `descripcionFalta` (`≤ 120` chars), comparativa `Entrada → Fallido vs. Esperado`, y etiqueta del ganador (`Equipo X (+XXX pts)`) o `Sin capturar (Revelada)`.
 - **Sub-vista B (`tabla` — Tabla general de los 7 equipos):**
   - Barra superior (`88 px`) + gap (`20 px`) + cabecera de tabla (`56 px`) + gap (`8 px`) + **7 filas de equipo** (`7 × 104 px + 6 × 8 px = 776 px`) + gap (`16 px`) + pie (`52 px`) = **`1016 px` exactos**.
   - Columnas: Posición (`1.º`–`7.º`, ordenada por puntaje y desempate `R4 > R3 > R2 > R1`), `[●] Nombre`, `Rondas jugadas`, badge de faltas en la última ronda (`0/2`, `1/2`, `2/2`), incremento de ronda (`+XXX pts`) y `Puntaje total`.
@@ -219,11 +218,11 @@ Contiene **únicamente** título **"CAZA DE LA FALTA"** centrado y botón grande
 |  | 1. EQUIPO ACTIVO (3 btns) | | 2. PSEUDOCÓDIGO INTERACTIVO | | CONTROL VIVO  | |
 |  |   [Eq 2 0/2] [Anular esp] | | (Clic línea -> marca 01-18) | | [04:00]       | |
 |  |   [Eq 5] [Eq 7]           | |  01 ALGORITMO ...           | | [Iniciar/Pau] | |
-|  | 2b. TIPO IEEE (7 botones) | | >09   SINO      [● F2]      | | [+30s][Reset] | |
-|  |   [DATOS][LOGICA][CALCULO]| |  10     stock <- 0          | | Espera rápida | |
-|  |   [INTERFAZ][DESCRIPCION] | |-----------------------------| | [Eq2][Eq5][Eq7| |
-|  |   [SINTAXIS][ESTANDAR]    | | > Acordeón colapsable:       | | [Revelar pend]| |
-|  | 3. VERIFICACIÓN PRIVADA   | |   "Ver resumen privado 3F"  | | [Ir a Repaso] | |
+|  | 2b. TÉCNICA (6 botones)   | | >09   SINO      [● F2]      | | [+30s][Reset] | |
+|  |   [V. LÍMITE][ROBUSTEZ]   | |  10     stock <- 0          | | [Revelar pend]| |
+|  |   [PARTICIÓN][TABLA]...   | |-----------------------------| | [Ir a Repaso] | |
+|  |   [COBERTURA][SEGURIDAD]  | | > Acordeón colapsable:       | |               | |
+|  | 3. VERIFICACIÓN PRIVADA   | |   "Ver resumen privado 3F"  | |               | |
 |  |   Criterio + Ejemplo guía | |                             | |               | |
 |  |   [Entrada válida +XXX]   | |                             | |               | |
 |  |   [No falla -> Espera 15s]| |                             | |               | |
@@ -236,12 +235,12 @@ Contiene **únicamente** título **"CAZA DE LA FALTA"** centrado y botón grande
 2. **Vista de Sorteo en consola:** Lista los 7 equipos con `rondasJugadas`, estado (`Garantizado` / `Elegible` / `Nivel superior`) y peso exacto calculado por `selector.js`, botón **"Sortear 3 equipos"** (dispara `SORT_ANIMATION`), re-sorteo o ajuste manual excepcional y botón **"Proyectar Pseudocódigo"**.
 3. **Flujo de validación en 3 pasos (Vista de Ronda):**
    - **Paso 1:** Clic en uno de los 3 equipos activos (`1`/`2`/`3` o clic; bloqueado si está en `enfriamiento` o `topeAlcanzado`, con botón pequeño **"Anular espera"** si está enfriado).
-   - **Paso 2:** Clic directo en cualquier línea `01–18` del pseudocódigo (soporta faltas multilínea comprobando `falta.lineasAfectadas.includes(lineaSeleccionada)`) + clic en uno de los 7 botones IEEE (`DATOS`..`ESTANDAR`).
+   - **Paso 2:** Clic directo en cualquier línea `01–18` del pseudocódigo (soporta faltas multilínea comprobando `falta.lineasAfectadas.includes(lineaSeleccionada)`) + clic en uno de los 6 botones de técnica (`VALOR_LIMITE`..`SEGURIDAD`).
    - **Paso 3 (Panel de verificación privada):**
      - **Coincidencia con falta `oculta`:** Muestra `descripcionFalta`, `criterioEntradaValida` y `ejemploGuia` (`Entrada → Esperado / Fallido`), con 2 botones: **"Entrada válida · Sumar +XXX pts"** y **"Entrada no provoca falla · Espera 15 s"**.
-     - **Sin coincidencia:** Muestra diagnóstico privado (*"Línea sin falta"* o *"Tipo IEEE incorrecto"*) sin enviar nada al proyector y habilita **"Aplicar espera 15 s"**.
+     - **Sin coincidencia:** Muestra diagnóstico privado (*"Línea sin falta"* o *"Técnica incorrecta"*) sin enviar nada al proyector y habilita **"Aplicar espera 15 s"**.
    - **Acordeón colapsable (`<details>` cerrado por defecto):** *"Ver resumen privado de las 3 faltas"* para consulta rápida del docente antes o durante la ronda.
-4. **Panel lateral en vivo:** `Iniciar/Pausar reloj (Espacio / P)`, `+30 s`, `Reiniciar reloj`, botones rápidos `Espera 15 s` por equipo, `Revelar pendientes` (marca las restantes como `reveladaSinPuntos`) y botón contextual de avance (`Ir a Repaso técnico → Tabla general → Siguiente sorteo / Podio`).
+4. **Panel lateral en vivo:** `Iniciar/Pausar reloj (Espacio / P)`, `+30 s`, `Reiniciar reloj` (los tres se deshabilitan cuando no quedan faltas ocultas: el reloj queda detenido), `Revelar pendientes` (marca las restantes como `reveladaSinPuntos`) y botón contextual de avance (`Ir a Repaso técnico → Tabla general → Siguiente sorteo / Podio`).
 
 ---
 
@@ -279,6 +278,15 @@ Osciladores `AudioContext` con envolvente suave (`gain <= 0.12`, cero archivos `
 | Fin de tiempo `00:00` | `playTimeoutSound()` | `triangle` | Doble timbre descendente `440 Hz (A4) → 330 Hz (E4)` | `~500 ms` |
 
 ---
+
+### 5.4 Tema de agua (sutil)
+- **Reloj contenedor:** detrás del número, el agua sube de `0 %` a `100 %` según el tiempo transcurrido (`--water-fill`), con superficie ondulada y 4 burbujas, sin brillos. En rojo final el agua pasa a blanco translúcido para no restar contraste.
+- **Espera (15 s):** tanque vertical a la derecha de la tarjeta del equipo, con borde y agua en su color (`--card-accent`), la misma onda y burbujas del reloj. Se vacía de forma continua (animación lineal de `15 s` con desfase, sin saltos por segundo); sin brillos.
+- **Goteo ASCII de fondo:** `canvas` detrás del escenario (`js/views/water-drip.js`). Hasta 7 gotas gordas de 3 filas (` . ` / `/ \` / `\_/`) se forman arriba, caen con gravedad y golpean una superficie ASCII (`~ -`) en el borde inferior, que se ondula (`^`) y salpica caracteres (`. , ' * ° o`). Gotas al `50 %` y superficie al `40 %` de opacidad, con el color del agua. Constantes ajustables al inicio del archivo.
+- **Nivel de la actividad:** la superficie del goteo sube con el avance (`CazaApp.getActivityProgress`): cada ronda aporta `1/4` y dentro de la ronda avanza con el reloj (Lobby `0 %`, Podio `100 %`, hasta el `38 %` de la altura). El cuerpo del agua es un degradado de `--water-solid` a `--water-deep` (claro `#0C3B54`, oscuro `#020617`) que gana opacidad (`10 %` → `32 %`) a medida que sube, con textura ASCII arrastrada por la corriente.
+- **Objetos sorpresa:** cada `25–55 s` (el primero a los `20 s`, máx. 2 a la vez) la corriente cruza de izquierda a derecha un objeto ASCII. Flotan: patito de goma, barco de papel, botella con mensaje (SOS), bicho escapado. Hundidos (solo si hay agua suficiente): pez, ancla, medidor de agua (`0042m3`), cofre, bota vieja.
+- **Técnicas:** tachado rojo y píldora al `45 %` si ya no quedan; franjas del color del equipo por cada acierto.
+- El agua es un solo elemento: la ola es una máscara del propio cuerpo, así nunca se superponen dos capas translúcidas (un único tono). Todo se desactiva con `prefers-reduced-motion`; la fase de las animaciones se conserva al regenerar el HTML.
 
 ## 6. Mapa definitivo de atajos de teclado (Operación normal + Plan B)
 

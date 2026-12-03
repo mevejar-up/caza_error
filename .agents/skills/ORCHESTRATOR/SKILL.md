@@ -13,10 +13,10 @@ Coordinar a los 5 agentes especializados para que el proyecto avance por fases c
 Construir una aplicación web 100% offline para dirigir la dinámica presencial "Caza de la falta" en una clase de Ingeniería de Software.
 
 ## Reglas globales inmutables (solo el usuario puede cambiarlas)
-1. **Dinámica base:** Se proyecta un pseudocódigo corto (12–18 líneas numeradas) con exactamente **3 faltas escondidas**. El primer equipo en identificar una falta (línea + tipo IEEE) **y** proponer una **entrada de prueba** que la convierta en una **falla observable** gana los puntos.
-2. **Participación:** **7 equipos** (`Equipo 1` a `Equipo 7`, editables). En cada ronda compiten **3 equipos** sorteados antes de mostrar el pseudocódigo; cada uno envía **1 representante**. Si un equipo repite ronda, cambia de representante.
+1. **Dinámica base:** Se proyecta un pseudocódigo corto (12–18 líneas numeradas) con exactamente **3 faltas escondidas**. El primer equipo en identificar una falta (línea + técnica) **y** proponer una **entrada de prueba** que la convierta en una **falla observable** gana los puntos.
+2. **Participación:** **6 grupos** (`Grupo 1`, `Grupo 2`, `Grupo 4` a `Grupo 7`, editables; el Grupo 3 es anfitrión). En cada ronda compiten **3 equipos** sorteados antes de mostrar el pseudocódigo; cada uno envía **1 representante**. Si un equipo repite ronda, cambia de representante.
 3. **Colaboración libre:** El resto del equipo puede apoyar a su representante sin restricción ni penalización.
-4. **Catálogo oficial de 7 tipos de falta (SWEBOK / IEEE 1044 + Cálculo):** `Datos`, `Lógica`, `Cálculo/Cómputo`, `Interfaz`, `Descripción`, `Sintaxis`, `Estándar`.
+4. **Catálogo de 6 técnicas de prueba (caso AguaClara, SWEBOK v4 cap. 5):** `Valor límite`, `Robustez`, `Partición de equivalencia`, `Tabla de decisión`, `Cobertura`, `Prueba de seguridad`.
 5. **Rondas y tiempos:** 4 rondas progresivas de **240 s** + 1 ronda oculta de **Muerte Súbita** (1 falta, 180 s, 10–14 líneas) si hay empate en el 1.er lugar.
 6. **Puntuación:** R1 = 100, R2 = 150, R3 = 200, R4 = 250 pts. Tope de **2 faltas por equipo por ronda**. Sin puntos negativos: un intento fallido aplica **15 s de espera**.
 7. **Entorno técnico:** 100% offline (sin CDNs, APIs ni fuentes remotas), vista dual **Expositor (`index.html`) ↔ Proyector (`proyector.html`)**, **1920×1080 sin scroll**, funcional en `localhost` y `file://`.
@@ -34,9 +34,9 @@ Construir una aplicación web 100% offline para dirigir la dinámica presencial 
 ## Fases, entregables y gates
 | Fase | Ejecuta | Entregables | Gate de salida (verifica 05) |
 | :--- | :--- | :--- | :--- |
-| **0. Documentos rectores** | 01 + 02 → `GDD.md`; 03 → `ART.md` | `docs/GDD.md`, `docs/ART.md` | Pantallas, 7 tipos IEEE y estados idénticos entre docs y skills. |
-| **1. Arquitectura y contenido** (paralela) | 01 y 02 | `docs/ARCHITECTURE.md`, `docs/ROUNDS.md`, borrador `docs/guia-expositor.md` | **Gate 1:** 4+1 rondas, 13 faltas trazadas, ≤ 18 líneas (10–14 en R5), ≤ 58 caracteres/línea, claves IEEE válidas, `getPublicState` sin fugas y cobertura del sorteo en R3 al 100%. |
-| **2. UI/UX calibrada** | 03 | `docs/ART.md` ajustado a las longitudes reales de `ROUNDS.md` | **Gate 2:** presupuesto vertical ≤ 1016 px en las 5 pantallas, contraste verificado y flujo `Equipo → Línea → Tipo IEEE → Confirmar entrada`. |
+| **0. Documentos rectores** | 01 + 02 → `GDD.md`; 03 → `ART.md` | `docs/GDD.md`, `docs/ART.md` | Pantallas, 6 técnicas y estados idénticos entre docs y skills. |
+| **1. Arquitectura y contenido** (paralela) | 01 y 02 | `docs/ARCHITECTURE.md`, `docs/ROUNDS.md`, borrador `docs/guia-expositor.md` | **Gate 1:** 4+1 rondas, 13 faltas trazadas, ≤ 18 líneas (10–14 en R5), ≤ 58 caracteres/línea, claves de técnicas válidas, `getPublicState` sin fugas y cobertura del sorteo en R3 al 100%. |
+| **2. UI/UX calibrada** | 03 | `docs/ART.md` ajustado a las longitudes reales de `ROUNDS.md` | **Gate 2:** presupuesto vertical ≤ 1016 px en las 5 pantallas, contraste verificado y flujo `Equipo → Línea → Técnica → Confirmar entrada`. |
 | **3. Implementación** | 04 | Código completo del árbol de `ARCHITECTURE.md` | **Gate 3 (humo):** abre por doble clic en `file://` sin errores en consola, cero `http(s)://`, pseudocódigos idénticos a `ROUNDS.md`. |
 | **4. Validación de aula** | 05 | `docs/QA-REPORT.md` + checklist pre-clase | Veredicto `APROBADO` / `BLOQUEADO`. |
 
@@ -56,7 +56,7 @@ Una fase no arranca hasta que el gate anterior esté `APROBADO`. Antes de delega
 ## Enrutamiento de hallazgos de QA
 | Hallazgo | Dueño |
 | :--- | :--- |
-| Ambigüedad, falta extra, traza incorrecta o tipo IEEE mal clasificado | `02-pedagogical-designer` |
+| Ambigüedad, falta extra, traza incorrecta o técnica mal asignada | `02-pedagogical-designer` |
 | Desbordamiento, recorte, scroll o bajo contraste en 1920×1080 | `03-ui-ux-projector` |
 | Contrato de datos/sincronización incompleto o contradictorio | `01-architect` |
 | Bug de sincronización, sorteo, estado, temporizador, persistencia o fuga al proyector | `04-frontend-offline-dev` |

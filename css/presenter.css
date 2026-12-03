@@ -463,8 +463,80 @@ body {
 }
 
 .verify-meta {
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fault-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fault-detail-head {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fault-detail-state {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.fault-detail-text {
+  margin: 0;
+  padding-left: 10px;
+}
+
+.fault-detail-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fault-detail-dl dt,
+.fault-detail-io span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.fault-detail-dl dd {
+  margin: 0;
+  padding-left: 10px;
+}
+
+.fault-detail-io {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fault-detail-io > div {
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border-left: 4px solid var(--status-success);
+}
+
+.fault-detail-io > .is-obtained {
+  border-left-color: var(--status-danger);
+}
+
+.fault-detail-io strong {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .verify-actions {
@@ -588,12 +660,15 @@ body {
 }
 
 .private-fault-item {
-  margin-top: 8px;
-  padding: 8px 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  font-size: 13px;
+}
+
+.private-fault-item .fault-detail-io > div {
+  background-color: var(--bg-surface-alt);
 }
 
 /* Panel lateral en vivo */

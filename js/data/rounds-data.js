@@ -2,83 +2,80 @@
   "use strict";
 
   /**
-   * Transcripción literal de las 5 rondas congeladas en docs/ROUNDS.md.
+   * Las 5 rondas del caso AguaClara (docs/ROUNDS.md).
    * SOLO se carga en index.html (la consola del expositor). Nunca en proyector.html.
    */
   const ROUNDS_DATA = [
     {
       numero: 1,
-      titulo: "Descuento en tienda de libros",
+      titulo: "Tramo de consumo AguaClara",
       dificultad: "Básica",
       puntosPorFalta: 100,
       tiempoLimiteSeg: 240,
       especificacion: {
-        contexto: "Calcula el total a pagar por la compra de libros aplicando descuento por volumen y bono estudiantil.",
-        entradas: "cant (entero >= 0), precio (número >= 0), esEstudiante (booleano VERDADERO/FALSO).",
-        salidaEsperada: "total numérico a pagar (>= 0).",
+        contexto: "Clasifica el consumo de agua de un mes en el tramo tarifario que le corresponde.",
+        entradas: "El consumo del mes, en m³ enteros.",
+        salidaEsperada: "El tramo: \"BÁSICO\", \"COMPLEMENTARIO\" o \"SUNTUARIO\". Si el consumo no es válido, \"NO VÁLIDO\".",
         reglas: [
-          "1. Si cant es 3 o más libros, se aplica un descuento del 20% sobre el subtotal (cant * precio).",
-          "2. Si esEstudiante es VERDADERO, se restan 10 unidades adicionales al total con descuento.",
-          "3. El total final nunca puede ser negativo; si resulta menor que 0, debe retornarse 0."
+          "Un consumo es válido si está entre 0 y 200 m³.",
+          "Hasta 20 m³ es básico; de 21 a 40 m³, complementario.",
+          "Desde 41 m³ es suntuario."
         ]
       },
       lineasPseudocodigo: [
-        "ALGORITMO calcularCompra(cant, precio, esEstudiante)",
+        "ALGORITMO tramoDeConsumo(consumo)",
         "INICIO",
-        "  subtotal <- cant * precio",
-        "  descuento <- 0",
-        "  SI cant > 3 ENTONCES",
-        "    descuento <- subtotal * 0.20",
+        "  SI consumo < 0 O consumo > 2000 ENTONCES",
+        '    RETORNAR "NO VÁLIDO"',
         "  FIN_SI",
-        "  total <- subtotal + descuento",
-        "  SI esEstudiante = VERDADERO ENTONCES",
-        "    total <- total - 10",
+        "  SI consumo < 20 ENTONCES",
+        '    RETORNAR "BÁSICO"',
         "  FIN_SI",
-        "  SI total < 0 ENTONCES",
-        "    total <- -1",
+        "  SI consumo <= 41 ENTONCES",
+        '    RETORNAR "COMPLEMENTARIO"',
         "  FIN_SI",
-        "  RETORNAR total",
+        '  RETORNAR "SUNTUARIO"',
         "FIN"
       ],
       faltas: [
         {
           id: "F1",
-          lineasAfectadas: [5],
-          tipoFaltaIEEE: "LOGICA",
-          descripcionFalta: "Usa cant > 3 en vez de cant >= 3, excluyendo el descuento al comprar exactamente 3 libros.",
-          criterioEntradaValida: "Cualquier entrada con cant = 3, precio > 0.",
+          lineasAfectadas: [3],
+          tipoFaltaIEEE: "ROBUSTEZ",
+          descripcionFalta: "El límite superior quedó en 2000 en vez de 200, así que un consumo fuera de rango se clasifica como suntuario.",
+          criterioEntradaValida: "Cualquier consumo entre 201 y 2000 m³.",
           ejemploGuia: {
-            entrada: "cant=3, precio=20, esEstudiante=FALSO",
-            salidaEsperada: "48",
-            salidaFallida: "60"
+            entrada: "Consumo de 201 m³",
+            salidaEsperada: '"NO VÁLIDO"',
+            salidaFallida: '"SUNTUARIO"'
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F2",
-          lineasAfectadas: [8],
-          tipoFaltaIEEE: "CALCULO",
-          descripcionFalta: "Suma el descuento (subtotal + descuento) en lugar de restarlo al calcular total.",
-          criterioEntradaValida: "Cualquier entrada que active descuento (cant >= 4, precio > 0, o cant >= 3 si F1 corregida).",
+          lineasAfectadas: [6],
+          tipoFaltaIEEE: "VALOR_LIMITE",
+          descripcionFalta: "Usa < 20 en lugar de <= 20, así que 20 m³ se clasifica como complementario y no como básico.",
+          criterioEntradaValida: "Un consumo de exactamente 20 m³.",
           ejemploGuia: {
-            entrada: "cant=4, precio=10, esEstudiante=FALSO",
-            salidaEsperada: "32",
-            salidaFallida: "48"
+            entrada: "Consumo de 20 m³",
+            salidaEsperada: '"BÁSICO"',
+            salidaFallida: '"COMPLEMENTARIO"'
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F3",
-          lineasAfectadas: [13],
-          tipoFaltaIEEE: "DATOS",
-          descripcionFalta: "Asigna -1 en vez de 0 cuando el total resulta negativo tras aplicar el bono estudiantil.",
-          criterioEntradaValida: "Cualquier entrada con esEstudiante = VERDADERO donde subtotal < 10 (ej. cant=1, precio=5).",
+          lineasAfectadas: [9],
+          tipoFaltaIEEE: "VALOR_LIMITE",
+          descripcionFalta: "Compara con 41 en lugar de 40, así que 41 m³ queda como complementario cuando ya es suntuario.",
+          criterioEntradaValida: "Un consumo de exactamente 41 m³.",
           ejemploGuia: {
-            entrada: "cant=1, precio=5, esEstudiante=VERDADERO",
-            salidaEsperada: "0",
-            salidaFallida: "-1"
+            entrada: "Consumo de 41 m³",
+            salidaEsperada: '"SUNTUARIO"',
+            salidaFallida: '"COMPLEMENTARIO"'
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -87,75 +84,76 @@
     },
     {
       numero: 2,
-      titulo: "Evaluación final de asignatura",
+      titulo: "Consumo estimado por medidor dañado",
       dificultad: "Intermedia",
       puntosPorFalta: 150,
       tiempoLimiteSeg: 240,
       especificacion: {
-        contexto: "Determina si un estudiante aprueba una asignatura según su nota ponderada y porcentaje de asistencia.",
-        entradas: "evaluarCurso(examen, taller, asistencia) — tres enteros 0..100 en ese orden estricto.",
-        salidaEsperada: 'texto "APROBADO" o "REPROBADO".',
+        contexto: "Cuando el medidor se daña, AguaClara estima el consumo con el historial de los últimos 6 meses.",
+        entradas: "El historial de 6 meses. Un mes sin lectura vale -1.",
+        salidaEsperada: "El consumo estimado en m³, o -1 si no se puede estimar.",
         reglas: [
-          "1. La firma debe recibir los parámetros en el orden (examen, taller, asistencia).",
-          '2. Si asistencia es estrictamente menor que 75, retorna "REPROBADO" de inmediato.',
-          "3. La nota final es examen * 0.7 + taller * 0.3; aprueba si y solo si la nota final es >= 60."
+          "Los meses sin lectura no cuentan.",
+          "El estimado es el promedio de los meses con lectura, redondeado hacia abajo.",
+          "Con menos de 3 meses con lectura no se estima: se pide visita técnica (-1)."
         ]
       },
       lineasPseudocodigo: [
-        "ALGORITMO evaluarCurso(taller, examen, asistencia)",
+        "ALGORITMO consumoEstimado(historial)",
         "INICIO",
-        "  SI asistencia <= 75 ENTONCES",
-        '    RETORNAR "REPROBADO"',
+        "  suma <- 0",
+        "  meses <- 0",
+        "  PARA i <- 1 HASTA 5 HACER",
+        "    SI historial[i] >= 0 ENTONCES",
+        "      suma <- suma + historial[i]",
+        "      meses <- meses + 1",
+        "    FIN_SI",
+        "  FIN_PARA",
+        "  SI meses <= 3 ENTONCES",
+        "    RETORNAR -1",
         "  FIN_SI",
-        "  nota <- examen * 0.7 + taller * 0.3",
-        '  estado <- "APROBADO"',
-        "  minimo <- 60",
-        "  cumpleNota <- (nota >= minimo)",
-        "  SI cumpleNota ENTONCES",
-        '    estado <- "APROBADO"',
-        "  FIN_SI",
-        "  RETORNAR estado",
+        "  RETORNAR PISO(suma / 6)",
         "FIN"
       ],
       faltas: [
         {
           id: "F1",
-          lineasAfectadas: [1],
-          tipoFaltaIEEE: "INTERFAZ",
-          descripcionFalta: "La firma invierte taller y examen ((taller, examen, asistencia)), cruzando los pesos 0.7 y 0.3.",
-          criterioEntradaValida: "asistencia > 75 con examen != taller tal que cruzar pesos cambie el umbral 60.",
+          lineasAfectadas: [5],
+          tipoFaltaIEEE: "COBERTURA",
+          descripcionFalta: "El ciclo va hasta 5 en lugar de 6 y nunca lee el sexto mes.",
+          criterioEntradaValida: "Un historial con lectura en el sexto mes que cambie el resultado.",
           ejemploGuia: {
-            entrada: "examen=20, taller=80, asistencia=80",
-            salidaEsperada: '"REPROBADO"',
-            salidaFallida: '"APROBADO"'
+            entrada: "Historial [-1, -1, -1, 10, 20, 30]",
+            salidaEsperada: "20",
+            salidaFallida: "-1"
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F2",
-          lineasAfectadas: [3],
-          tipoFaltaIEEE: "LOGICA",
-          descripcionFalta: "Usa asistencia <= 75 en vez de asistencia < 75, reprobando erróneamente el límite exacto 75.",
-          criterioEntradaValida: "Cualquier entrada con asistencia = 75 y nota aprobatoria (>= 60).",
+          lineasAfectadas: [11],
+          tipoFaltaIEEE: "VALOR_LIMITE",
+          descripcionFalta: "Usa <= 3 en lugar de < 3, así que con exactamente 3 meses de lectura no estima, aunque debería.",
+          criterioEntradaValida: "Exactamente 3 meses con lectura entre los primeros 5.",
           ejemploGuia: {
-            entrada: "examen=80, taller=80, asistencia=75",
-            salidaEsperada: '"APROBADO"',
-            salidaFallida: '"REPROBADO"'
+            entrada: "Historial [10, 20, 30, -1, -1, -1]",
+            salidaEsperada: "20",
+            salidaFallida: "-1"
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F3",
-          lineasAfectadas: [7],
-          tipoFaltaIEEE: "DATOS",
-          descripcionFalta: 'Inicializa estado <- "APROBADO" en lugar de "REPROBADO", aprobando notas inferiores a 60.',
-          criterioEntradaValida: "Cualquier entrada con asistencia > 75 y nota final < 60 (aunque se crucen examen y taller).",
+          lineasAfectadas: [14],
+          tipoFaltaIEEE: "PARTICION",
+          descripcionFalta: "Divide entre 6 en lugar de entre los meses con lectura, así que los meses vacíos bajan el promedio.",
+          criterioEntradaValida: "4 o 5 meses con lectura y al menos un mes sin lectura.",
           ejemploGuia: {
-            entrada: "examen=40, taller=40, asistencia=80",
-            salidaEsperada: '"REPROBADO"',
-            salidaFallida: '"APROBADO"'
+            entrada: "Historial [12, 12, 12, 12, -1, -1]",
+            salidaEsperada: "12",
+            salidaFallida: "8"
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -164,65 +162,65 @@
     },
     {
       numero: 3,
-      titulo: "Promedio de temperaturas válidas",
+      titulo: "Valor de la factura AguaClara",
       dificultad: "Avanzada",
       puntosPorFalta: 200,
       tiempoLimiteSeg: 240,
       especificacion: {
-        contexto: "Calcula el promedio aritmético de las lecturas térmicas dentro del rango operativo válido.",
-        entradas: "lecturas (lista de 0 a 4 números enteros).",
-        salidaEsperada: "número decimal o entero con el promedio válido (0 si no hay válidas).",
+        contexto: "Calcula cuánto paga un suscriptor de AguaClara por el agua del mes.",
+        entradas: "El consumo del mes en m³, el estrato (1 a 6) y si quedó debiendo el mes anterior (mora).",
+        salidaEsperada: "El valor a pagar en pesos, o \"LECTURA NO VÁLIDA\".",
         reglas: [
-          "1. Una lectura es válida si y solo si está en el rango inclusivo 0 <= temp <= 100.",
-          "2. Las lecturas fuera de rango se ignoran por completo (no suman ni cuentan en el divisor).",
-          "3. Si la lista está vacía o ninguna lectura es válida, retorna 0.",
-          "4. En caso contrario, retorna suma_validas / cantidad_validas."
+          "Si el consumo es negativo o supera 200 m³, la lectura no es válida.",
+          "Se cobra un cargo fijo de $8.000 más el agua: $2.000 por m³ hasta 20 m³, $2.500 de 21 a 40 y $3.500 desde 41.",
+          "Los estratos 1 y 2 tienen 40 % de descuento, solo en los primeros 20 m³.",
+          "Si hay mora, se suman $5.000."
         ]
       },
       lineasPseudocodigo: [
-        "ALGORITMO promedioValido(lecturas)",
+        "ALGORITMO valorFactura(consumo, estrato, mora)",
         "INICIO",
-        "  suma <- 1",
-        "  validas <- 0",
-        "  n <- LONGITUD(lecturas)",
-        "  PARA i <- 0 HASTA n - 1 HACER",
-        "    temp <- lecturas[i]",
-        "    SI temp > 0 Y temp < 100 ENTONCES",
-        "      suma <- suma + temp",
-        "      validas <- validas + 1",
-        "    FIN_SI",
-        "  FIN_PARA",
-        "  SI validas = 0 ENTONCES",
-        "    RETORNAR 0",
+        "  SI consumo > 200 ENTONCES",
+        '    RETORNAR "LECTURA NO VÁLIDA"',
         "  FIN_SI",
-        "  RETORNAR suma / n",
+        "  basico <- MINIMO(consumo, 20)",
+        "  compl <- MINIMO(MAXIMO(consumo - 20, 0), 20)",
+        "  suntuario <- MAXIMO(consumo - 40, 0)",
+        "  valor <- basico*2000 + compl*2500 + suntuario*3500",
+        "  SI estrato = 1 O estrato = 2 ENTONCES",
+        "    valor <- valor - valor * 0.40",
+        "  FIN_SI",
+        "  SI mora = VERDADERO ENTONCES",
+        "    valor <- valor + 5000",
+        "  FIN_SI",
+        "  RETORNAR valor",
         "FIN"
       ],
       faltas: [
         {
           id: "F1",
           lineasAfectadas: [3],
-          tipoFaltaIEEE: "DATOS",
-          descripcionFalta: "Inicializa el acumulador suma <- 1 en lugar de 0, sesgando todo promedio con al menos una lectura válida.",
-          criterioEntradaValida: "Cualquier lista con al menos 1 lectura válida en (0, 100) (ej. [20, 40]).",
+          tipoFaltaIEEE: "ROBUSTEZ",
+          descripcionFalta: "Solo revisa si el consumo pasa de 200; un consumo negativo se factura en vez de rechazarse.",
+          criterioEntradaValida: "Cualquier consumo negativo.",
           ejemploGuia: {
-            entrada: "lecturas=[20, 40]",
-            salidaEsperada: "30",
-            salidaFallida: "30.5"
+            entrada: "Consumo de -1 m³, estrato 3, sin mora",
+            salidaEsperada: '"LECTURA NO VÁLIDA"',
+            salidaFallida: "-2000"
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F2",
-          lineasAfectadas: [8],
-          tipoFaltaIEEE: "LOGICA",
-          descripcionFalta: "Usa rango estricto temp > 0 Y temp < 100 en vez de inclusivo >= 0 y <= 100, excluyendo los extremos.",
-          criterioEntradaValida: "Lista que contenga 0 o 100 (ej. [0, 100] o [0, 20]).",
+          lineasAfectadas: [11],
+          tipoFaltaIEEE: "TABLA_DECISION",
+          descripcionFalta: "Aplica el 40 % a toda la factura en lugar de solo a los primeros 20 m³.",
+          criterioEntradaValida: "Estrato 1 o 2 con más de 20 m³.",
           ejemploGuia: {
-            entrada: "lecturas=[0, 100]",
-            salidaEsperada: "50",
-            salidaFallida: "0"
+            entrada: "Consumo de 25 m³, estrato 2, sin mora",
+            salidaEsperada: "44500",
+            salidaFallida: "31500"
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -230,13 +228,13 @@
         {
           id: "F3",
           lineasAfectadas: [16],
-          tipoFaltaIEEE: "CALCULO",
-          descripcionFalta: "Divide suma / n (total de elementos) en lugar de suma / validas, incluyendo lecturas descartadas en el divisor.",
-          criterioEntradaValida: "Lista mixta con al menos 1 lectura válida en (0, 100) y 1 inválida (ej. [-10, 40]).",
+          tipoFaltaIEEE: "PARTICION",
+          descripcionFalta: "Olvida sumar el cargo fijo de $8.000 al final.",
+          criterioEntradaValida: "Cualquier consumo válido.",
           ejemploGuia: {
-            entrada: "lecturas=[-10, 40]",
-            salidaEsperada: "40",
-            salidaFallida: "20.5"
+            entrada: "Consumo de 0 m³, estrato 3, sin mora",
+            salidaEsperada: "8000",
+            salidaFallida: "0"
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -245,66 +243,66 @@
     },
     {
       numero: 4,
-      titulo: "Control de inventario y alerta de reposición",
+      titulo: "Registro de un pago en la app",
       dificultad: "Experta",
       puntosPorFalta: 250,
       tiempoLimiteSeg: 240,
       especificacion: {
-        contexto: "Procesa una secuencia de movimientos de bodega y decide si debe emitirse alerta de reposición.",
-        entradas: "stockIni (>= 0), capacidad (> 0), movs (lista de 0–4 enteros: + entrada, - salida).",
-        salidaEsperada: 'texto "REPONER" o "OK".',
+        contexto: "Registra el pago de una factura desde la app de AguaClara.",
+        entradas: "El usuario con sesión (idSesion), el que envía la app (idSol), la factura (fac), el valor y el día del pago.",
+        salidaEsperada: "\"PAGO REGISTRADO\" y la factura actualizada, o un mensaje de rechazo.",
         reglas: [
-          "1. Se parte de stock = stockIni y se procesa cada movimiento m en orden secuencial.",
-          "2. Si stock + m >= 0, se aplica (stock <- stock + m); si dejaría el inventario negativo, el movimiento se ignora y stock no cambia.",
-          "3. Tras procesar los movimientos, se calcula el porcentaje porc = (stock * 100) / capacidad.",
-          '4. Si porc < 20, retorna "REPONER"; en caso contrario retorna "OK".'
+          "Cada suscriptor solo puede pagar sus propias facturas; si no, \"ACCESO DENEGADO\".",
+          "El valor debe ser mayor que 0 y no superar el saldo; si no, \"VALOR NO VÁLIDO\".",
+          "Pagar después del día límite genera un recargo de $5.000; el mismo día límite, no.",
+          "Si el saldo queda en $0, la factura pasa a \"PAGADA\"."
         ]
       },
       lineasPseudocodigo: [
-        "ALGORITMO evaluarStock(stockIni, capacidad, movs)",
+        "ALGORITMO registrarPago(idSesion, idSol, fac, valor, dia)",
         "INICIO",
-        "  stock <- stockIni",
-        "  n <- LONGITUD(movs)",
-        "  PARA i <- 0 HASTA n - 1 HACER",
-        "    m <- movs[i]",
-        "    SI stockIni + m >= 0 ENTONCES",
-        "      stock <- stock + m",
-        "    SINO",
-        "      stock <- 0",
-        "    FIN_SI",
-        "  FIN_PARA",
-        "  porc <- (stock * capacidad) / 100",
-        "  SI porc < 20 ENTONCES",
-        '    RETORNAR "REPONER"',
+        "  SI fac.idSuscriptor != idSol ENTONCES",
+        '    RETORNAR "ACCESO DENEGADO"',
         "  FIN_SI",
-        '  RETORNAR "OK"',
+        "  SI valor <= 0 O valor > fac.saldo ENTONCES",
+        '    RETORNAR "VALOR NO VÁLIDO"',
+        "  FIN_SI",
+        "  SI dia >= fac.diaLimite ENTONCES",
+        "    fac.recargo <- 5000",
+        "  FIN_SI",
+        "  fac.saldo <- fac.saldo - valor",
+        "  SI fac.saldo < 0 ENTONCES",
+        '    fac.estado <- "PAGADA"',
+        "  FIN_SI",
+        "  GUARDAR(fac)",
+        '  RETORNAR "PAGO REGISTRADO"',
         "FIN"
       ],
       faltas: [
         {
           id: "F1",
-          lineasAfectadas: [7],
-          tipoFaltaIEEE: "DATOS",
-          descripcionFalta: "Valida stockIni + m >= 0 en lugar de usar el stock acumulado actualizado en iteraciones previas.",
-          criterioEntradaValida: "Lista con al menos 2 retiros donde cada m cumpla stockIni + m >= 0, pero stock + m < 0.",
+          lineasAfectadas: [3],
+          tipoFaltaIEEE: "SEGURIDAD",
+          descripcionFalta: "Compara con idSol, que lo envía la app, en lugar de idSesion: cualquiera puede pagar facturas ajenas.",
+          criterioEntradaValida: "Una sesión que intenta pagar la factura de otro suscriptor.",
           ejemploGuia: {
-            entrada: "stockIni=50, capacidad=100, movs=[-25, -40]",
-            salidaEsperada: '"OK"',
-            salidaFallida: '"REPONER"'
+            entrada: "La sesión 1001 paga 32000 de la factura de 2002 (saldo 32000)",
+            salidaEsperada: '"ACCESO DENEGADO"',
+            salidaFallida: '"PAGO REGISTRADO"'
           },
           estado: "oculta",
           equipoGanadorId: null
         },
         {
           id: "F2",
-          lineasAfectadas: [9, 10],
-          tipoFaltaIEEE: "LOGICA",
-          descripcionFalta: "La rama SINO pone stock <- 0 cuando el movimiento es inválido, en vez de ignorarlo sin alterar stock.",
-          criterioEntradaValida: "Un movimiento negativo mayor al stock actual (ej. movs=[-60] con stockIni=50) que deba ignorarse y mantener OK.",
+          lineasAfectadas: [9],
+          tipoFaltaIEEE: "VALOR_LIMITE",
+          descripcionFalta: "Usa >= en lugar de >, así que cobra recargo el mismo día límite.",
+          criterioEntradaValida: "Un pago válido hecho justo el día límite.",
           ejemploGuia: {
-            entrada: "stockIni=50, capacidad=100, movs=[-60]",
-            salidaEsperada: '"OK"',
-            salidaFallida: '"REPONER"'
+            entrada: "Factura propia con saldo 44500; paga 30000 el día límite",
+            salidaEsperada: "Sin recargo",
+            salidaFallida: "Recargo de 5000"
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -312,13 +310,13 @@
         {
           id: "F3",
           lineasAfectadas: [13],
-          tipoFaltaIEEE: "CALCULO",
-          descripcionFalta: "Calcula (stock * capacidad) / 100 en vez de (stock * 100) / capacidad, distorsionando el porcentaje.",
-          criterioEntradaValida: "Cualquier entrada válida donde (stock * 100) / capacidad >= 20, pero (stock * capacidad) / 100 < 20.",
+          tipoFaltaIEEE: "COBERTURA",
+          descripcionFalta: "Pregunta si el saldo es menor que 0 en lugar de igual a 0; eso nunca pasa y la factura no queda pagada.",
+          criterioEntradaValida: "Un pago válido por el saldo completo.",
           ejemploGuia: {
-            entrada: "stockIni=15, capacidad=50, movs=[]",
-            salidaEsperada: '"OK"',
-            salidaFallida: '"REPONER"'
+            entrada: "Factura propia con saldo 44500; paga 44500 antes del límite",
+            salidaEsperada: '"PAGADA"',
+            salidaFallida: '"PENDIENTE"'
           },
           estado: "oculta",
           equipoGanadorId: null
@@ -327,42 +325,42 @@
     },
     {
       numero: 5,
-      titulo: "Validador de PIN numérico",
+      titulo: "Criterio de cierre por mutación",
       dificultad: "Muerte Súbita",
       puntosPorFalta: 100,
       tiempoLimiteSeg: 180,
       especificacion: {
-        contexto: "Valida si un PIN bancario cumple la longitud exigida y evita el código trivial de puros ceros.",
-        entradas: "pin (lista de dígitos enteros 0..9, p. ej. [1, 2, 3, 0]).",
-        salidaEsperada: "booleano VERDADERO o FALSO.",
+        contexto: "AguaClara da por terminadas las pruebas cuando la puntuación de mutación llega al 80 %.",
+        entradas: "Los mutantes que eliminaron las pruebas y el total de mutantes generados.",
+        salidaEsperada: "VERDADERO si se cumple el criterio; FALSO si no.",
         reglas: [
-          "1. El pin debe tener exactamente 4 dígitos.",
-          "2. Debe contener al menos un dígito distinto de 0 (rechaza [0, 0, 0, 0]).",
-          "3. Solo si cumple ambas condiciones retorna VERDADERO; de lo contrario retorna FALSO."
+          "Sin mutantes generados, el resultado es FALSO.",
+          "La puntuación es eliminados ÷ total × 100.",
+          "Se cumple con una puntuación de 80 % o más."
         ]
       },
       lineasPseudocodigo: [
-        "ALGORITMO validarPin(pin)",
+        "ALGORITMO cumpleCierre(eliminados, total)",
         "INICIO",
-        "  SI LONGITUD(pin) != 4 ENTONCES",
+        "  SI total <= 0 ENTONCES",
         "    RETORNAR FALSO",
         "  FIN_SI",
-        "  valido <- FALSO",
-        "  PARA i <- 0 HASTA 3 HACER",
-        "    valido <- (pin[i] != 0)",
-        "  FIN_PARA",
-        "  RETORNAR valido",
+        "  puntuacion <- eliminados / total * 100",
+        "  SI puntuacion > 80 ENTONCES",
+        "    RETORNAR VERDADERO",
+        "  FIN_SI",
+        "  RETORNAR FALSO",
         "FIN"
       ],
       faltas: [
         {
           id: "F1",
-          lineasAfectadas: [8],
-          tipoFaltaIEEE: "LOGICA",
-          descripcionFalta: "Sobrescribe valido en cada dígito en vez de acumular (valido O ...), dejando solo el resultado del último dígito.",
-          criterioEntradaValida: "Cualquier PIN de 4 dígitos que termine en 0 y tenga al menos un dígito distinto de 0.",
+          lineasAfectadas: [7],
+          tipoFaltaIEEE: "VALOR_LIMITE",
+          descripcionFalta: "Usa > 80 en lugar de >= 80, así que exactamente el 80 % no cumple el criterio.",
+          criterioEntradaValida: "Una puntuación de exactamente 80 %, por ejemplo 40 de 50.",
           ejemploGuia: {
-            entrada: "pin=[1, 2, 3, 0]",
+            entrada: "40 eliminados de 50",
             salidaEsperada: "VERDADERO",
             salidaFallida: "FALSO"
           },

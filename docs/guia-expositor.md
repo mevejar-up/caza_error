@@ -5,12 +5,12 @@
 ---
 
 ## 1. Reglamento condensado (para leer al inicio de la clase)
-1. **Equipos y sorteo:** Participan **6 equipos** (Equipos 2 al 7). Antes de cada ronda se sortean al azar **3 equipos**.
+1. **Equipos y sorteo:** Participan **6 grupos** (Grupos 1, 2, 4, 5, 6 y 7; el Grupo 3 es anfitrión). Antes de cada ronda se sortean al azar **3 equipos**.
 2. **Representante y rotación:** Cada equipo sorteado envía **1 representante al frente**. Si un equipo vuelve a salir en otra ronda, **cambia de representante**.
 3. **Colaboración libre:** El resto del equipo puede apoyar a su representante desde su lugar sin penalización.
 4. **Cómo se gana una falta (`4 min` por ronda):** Cada pseudocódigo esconde **3 faltas**. Gana los puntos el primer equipo que diga:
    - **(a)** Número de **línea** exacto,
-   - **(b)** **Tipo de falta IEEE** del catálogo oficial, y
+   - **(b)** **Técnica de prueba** que la detecta, y
    - **(c)** Una **entrada de prueba** que produzca una falla observable frente a las reglas.
 5. **Puntuación y límites:** `R1 = 100 pts`, `R2 = 150 pts`, `R3 = 200 pts`, `R4 = 250 pts`. Máximo **2 faltas por equipo en una misma ronda** (`2/2`).
 6. **Cero puntos negativos:** Fallar línea, tipo o entrada aplica **15 segundos de espera** al equipo (no resta puntos).
@@ -18,16 +18,15 @@
 
 ---
 
-## 2. Catálogo oficial de los 7 tipos IEEE (SWEBOK / IEEE 1044 + Cálculo)
-| Clave | Tipo | Qué buscar |
+## 2. Técnicas de prueba (caso AguaClara)
+| Clave | Técnica | Qué buscar |
 | :--- | :--- | :--- |
-| `DATOS` | **Datos** | Variable mal inicializada, constante incorrecta o asignación de variable errónea. |
-| `LOGICA` | **Lógica** | Condición invertida, operador `<` vs `<=`, `Y`/`O`, rama faltante o flujo erróneo. |
-| `CALCULO` | **Cálculo/Cómputo** | Fórmula matemática equivocada, signo `+`/`-` invertido o divisor incorrecto. |
-| `INTERFAZ` | **Interfaz** | Orden invertido de parámetros o firma distinta a la especificación. |
-| `DESCRIPCION` | **Descripción** | Texto o especificación contradictoria con la regla de negocio. |
-| `SINTAXIS` | **Sintaxis** | Delimitador faltante o estructura sintáctica inválida. |
-| `ESTANDAR` | **Estándar** | Incumplimiento de convención o formato obligatorio del reto. |
+| `VALOR_LIMITE` | **Valor límite** | Probar en el borde de un rango y sus vecinos. |
+| `ROBUSTEZ` | **Robustez** | Probar valores por fuera del rango válido. |
+| `PARTICION` | **Partición de equivalencia** | Un representante de cada clase de entradas válidas e inválidas. |
+| `TABLA_DECISION` | **Tabla de decisión** | Combinar las condiciones de las reglas sin olvidar casos. |
+| `COBERTURA` | **Cobertura** | Casos desde la estructura del código para ejecutar todas las ramas. |
+| `SEGURIDAD` | **Prueba de seguridad** | Confidencialidad, integridad y privacidad de los datos. |
 
 ---
 
@@ -52,18 +51,18 @@
 
 ## 4. Clave privada de respuestas (5 rondas · 13 faltas)
 
-| Ronda | ID | Línea | Tipo IEEE | Criterio rápido de entrada válida | Ejemplo guía (`Entrada → Esperada vs. Fallida`) |
+| Ronda | ID | Línea | Técnica | Criterio rápido de entrada válida | Ejemplo guía (`Entrada → Esperada vs. Fallida`) |
 | :---: | :---: | :---: | :--- | :--- | :--- |
-| **R1** *(100)* | `F1` | `L05` | `LOGICA` | `cant = 3` con `precio > 0` | `(3, 20, FALSO)` → `48` vs `60` |
-| **R1** *(100)* | `F2` | `L08` | `CALCULO` | `cant >= 4` (o `3` si `F1` corregida) y `precio > 0` | `(4, 10, FALSO)` → `32` vs `48` |
-| **R1** *(100)* | `F3` | `L13` | `DATOS` | `esEstudiante = VERDADERO` y `subtotal < 10` | `(1, 5, VERDADERO)` → `0` vs `-1` |
-| **R2** *(150)* | `F1` | `L01` | `INTERFAZ` | `asistencia > 75` y `examen != taller` cruzando umbral `60` | `(20, 80, 80)` → `"REPROBADO"` vs `"APROBADO"` |
-| **R2** *(150)* | `F2` | `L03` | `LOGICA` | `asistencia = 75` con nota `>= 60` | `(80, 80, 75)` → `"APROBADO"` vs `"REPROBADO"` |
-| **R2** *(150)* | `F3` | `L07` | `DATOS` | `asistencia > 75` con nota `< 60` | `(40, 40, 80)` → `"REPROBADO"` vs `"APROBADO"` |
-| **R3** *(200)* | `F1` | `L03` | `DATOS` | Lista con `>= 1` lectura válida en `(0, 100)` | `[20, 40]` → `30` vs `30.5` |
-| **R3** *(200)* | `F2` | `L08` | `LOGICA` | Lista que incluya `0` o `100` | `[0, 100]` → `50` vs `0` |
-| **R3** *(200)* | `F3` | `L16` | `CALCULO` | Lista mixta con válida en `(0, 100)` e inválida | `[-10, 40]` → `40` vs `20.5` |
-| **R4** *(250)* | `F1` | `L07` | `DATOS` | `>= 2` retiros donde `stockIni + m >= 0` pero `stock + m < 0` | `(50, 100, [-25, -40])` → `"OK"` vs `"REPONER"` |
-| **R4** *(250)* | `F2` | `L09–10` | `LOGICA` | Retiro `m` con `stock + m < 0` que deba ignorarse | `(50, 100, [-60])` → `"OK"` vs `"REPONER"` |
-| **R4** *(250)* | `F3` | `L13` | `CALCULO` | `(stock*100)/capacidad >= 20` y `(stock*capacidad)/100 < 20` | `(15, 50, [])` → `"OK"` vs `"REPONER"` |
-| **R5** *(MS)* | `F1` | `L08` | `LOGICA` | PIN de 4 dígitos terminado en `0` con otro dígito `!= 0` | `[1, 2, 3, 0]` → `VERDADERO` vs `FALSO` |
+| **R1** *(100)* | `F1` | `L03` | Robustez | Cualquier consumo entre 201 y 2000 m³. | Consumo de 201 m³ → `"NO VÁLIDO"` vs `"SUNTUARIO"` |
+| **R1** *(100)* | `F2` | `L06` | Valor límite | Un consumo de exactamente 20 m³. | Consumo de 20 m³ → `"BÁSICO"` vs `"COMPLEMENTARIO"` |
+| **R1** *(100)* | `F3` | `L09` | Valor límite | Un consumo de exactamente 41 m³. | Consumo de 41 m³ → `"SUNTUARIO"` vs `"COMPLEMENTARIO"` |
+| **R2** *(150)* | `F1` | `L05` | Cobertura | Un historial con lectura en el sexto mes que cambie el resultado. | Historial [-1, -1, -1, 10, 20, 30] → `20` vs `-1` |
+| **R2** *(150)* | `F2` | `L11` | Valor límite | Exactamente 3 meses con lectura entre los primeros 5. | Historial [10, 20, 30, -1, -1, -1] → `20` vs `-1` |
+| **R2** *(150)* | `F3` | `L14` | Partición de equivalencia | 4 o 5 meses con lectura y al menos un mes sin lectura. | Historial [12, 12, 12, 12, -1, -1] → `12` vs `8` |
+| **R3** *(200)* | `F1` | `L03` | Robustez | Cualquier consumo negativo. | Consumo de -1 m³, estrato 3, sin mora → `"LECTURA NO VÁLIDA"` vs `-2000` |
+| **R3** *(200)* | `F2` | `L11` | Tabla de decisión | Estrato 1 o 2 con más de 20 m³. | Consumo de 25 m³, estrato 2, sin mora → `44500` vs `31500` |
+| **R3** *(200)* | `F3` | `L16` | Partición de equivalencia | Cualquier consumo válido. | Consumo de 0 m³, estrato 3, sin mora → `8000` vs `0` |
+| **R4** *(250)* | `F1` | `L03` | Prueba de seguridad | Una sesión que intenta pagar la factura de otro suscriptor. | La sesión 1001 paga 32000 de la factura de 2002 (saldo 32000) → `"ACCESO DENEGADO"` vs `"PAGO REGISTRADO"` |
+| **R4** *(250)* | `F2` | `L09` | Valor límite | Un pago válido hecho justo el día límite. | Factura propia con saldo 44500; paga 30000 el día límite → `Sin recargo` vs `Recargo de 5000` |
+| **R4** *(250)* | `F3` | `L13` | Cobertura | Un pago válido por el saldo completo. | Factura propia con saldo 44500; paga 44500 antes del límite → `"PAGADA"` vs `"PENDIENTE"` |
+| **R5** *(MS)* | `F1` | `L07` | Valor límite | Una puntuación de exactamente 80 %, por ejemplo 40 de 50. | 40 eliminados de 50 → `VERDADERO` vs `FALSO` |

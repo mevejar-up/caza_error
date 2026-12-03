@@ -37,7 +37,7 @@
 
   /**
    * Algoritmo de sorteo ponderado (docs/ARCHITECTURE.md sección 4).
-   * Garantiza cobertura del 100% de los 6 equipos (Equipos 2 al 7) al concluir la Ronda 2.
+   * Garantiza cobertura del 100% de los 6 grupos (1, 2, 4, 5, 6 y 7) al concluir la Ronda 2.
    */
   function seleccionarEquiposRonda(equipos, rondaActiva, empateIds, rngFn) {
     if (rondaActiva === 5) {

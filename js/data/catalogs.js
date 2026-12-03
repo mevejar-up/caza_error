@@ -2,50 +2,45 @@
   "use strict";
 
   /**
-   * Catálogo oficial de 7 tipos de falta (SWEBOK / IEEE 1044 + Cálculo).
+   * Técnicas de prueba del caso AguaClara (SWEBOK v4, cap. 5).
+   * Se conserva el nombre TIPOS_FALTA_IEEE para no alterar los contratos.
    */
   const TIPOS_FALTA_IEEE = Object.freeze([
     Object.freeze({
-      clave: "DATOS",
-      nombre: "Datos",
-      etiquetaCorta: "Datos",
-      descripcion: "Variable mal inicializada, constante errónea, lectura incorrecta o tipo/límite inválido."
+      clave: "VALOR_LIMITE",
+      nombre: "Valor límite",
+      etiquetaCorta: "Valor límite",
+      descripcion: "Probar en el borde de un rango y sus vecinos."
     }),
     Object.freeze({
-      clave: "LOGICA",
-      nombre: "Lógica",
-      etiquetaCorta: "Lógica",
-      descripcion: "Condición invertida, operador relacional o lógico incorrecto, rama errónea o flujo fallido."
+      clave: "ROBUSTEZ",
+      nombre: "Robustez",
+      etiquetaCorta: "Robustez",
+      descripcion: "Probar valores por fuera del rango válido."
     }),
     Object.freeze({
-      clave: "CALCULO",
-      nombre: "Cálculo/Cómputo",
-      etiquetaCorta: "Cálculo",
-      descripcion: "Fórmula aritmética errónea, precedencia incorrecta o divisor/operación matemática inválida."
+      clave: "PARTICION",
+      nombre: "Partición de equivalencia",
+      etiquetaCorta: "Partición",
+      descripcion: "Un representante de cada clase de entradas válidas e inválidas."
     }),
     Object.freeze({
-      clave: "INTERFAZ",
-      nombre: "Interfaz",
-      etiquetaCorta: "Interfaz",
-      descripcion: "Parámetros invertidos, firma incompatible o desajuste de contrato entre especificación y código."
+      clave: "TABLA_DECISION",
+      nombre: "Tabla de decisión",
+      etiquetaCorta: "Tabla de decisión",
+      descripcion: "Combinar las condiciones de las reglas sin olvidar casos."
     }),
     Object.freeze({
-      clave: "DESCRIPCION",
-      nombre: "Descripción",
-      etiquetaCorta: "Descripción",
-      descripcion: "Especificación, mensaje o etiqueta contradictoria con la regla de negocio que produce falla."
+      clave: "COBERTURA",
+      nombre: "Cobertura",
+      etiquetaCorta: "Cobertura",
+      descripcion: "Casos desde la estructura del código para ejecutar todas las ramas."
     }),
     Object.freeze({
-      clave: "SINTAXIS",
-      nombre: "Sintaxis",
-      etiquetaCorta: "Sintaxis",
-      descripcion: "Construcción sintáctica mal formada o delimitador faltante que impide la ejecución válida."
-    }),
-    Object.freeze({
-      clave: "ESTANDAR",
-      nombre: "Estándar",
-      etiquetaCorta: "Estándar",
-      descripcion: "Incumplimiento de una regla normativa o convención obligatoria definida en el reto."
+      clave: "SEGURIDAD",
+      nombre: "Prueba de seguridad",
+      etiquetaCorta: "Seguridad",
+      descripcion: "Confidencialidad, integridad y privacidad de los datos."
     })
   ]);
 
@@ -55,8 +50,8 @@
   }
 
   const CONSTANTS = Object.freeze({
-    STORAGE_KEY: "caza_falta_state_v2",
-    PUBLIC_CACHE_KEY: "caza_falta_public_cache_v2",
+    STORAGE_KEY: "caza_falta_state_v4",
+    PUBLIC_CACHE_KEY: "caza_falta_public_cache_v4",
     CHANNEL_NAME: "caza-de-la-falta",
     PROJECTOR_WINDOW_NAME: "CazaProyector",
     MAX_UNDO: 20,

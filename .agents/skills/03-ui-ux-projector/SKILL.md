@@ -34,10 +34,10 @@ Garantizar que todo lo proyectado sea **legible a 8–10 m, sin scroll ni recort
 3. **5 pantallas del proyector** (IDs `lobby`, `sorteo`, `ronda`, `cierre` [`repaso` / `tabla`], `podio`), cada una con wireframe ASCII y **suma vertical ≤ 1016 px**:
    - `lobby`: solo "CAZA DE LA FALTA" y "JUGAR".
    - `sorteo`: 3 tarjetas con revelado de 2–3 s + pie *"1 representante al frente · Si repiten ronda, cambia · El equipo puede apoyar"*.
-   - `ronda`: barra superior 88 px (ronda, puntos, cápsulas `F1–F3`, reloj, cintillo `PAUSADO · EVALUANDO`) + izquierda 38% (especificación, reglas, leyenda de los 7 tipos IEEE) + derecha 62% (código `01–18`, badge `F# · TIPO IEEE · Equipo X` sin alterar el alto de fila) + franja inferior 136 px (solo los 3 activos: puntaje, `0/2`, barra de espera).
+   - `ronda`: barra superior 88 px (ronda, puntos, cápsulas `F1–F3`, reloj, cintillo `PAUSADO · EVALUANDO`) + izquierda 38% (especificación, reglas, leyenda de los 6 técnicas) + derecha 62% (código `01–18`, badge `F# · TÉCNICA · Equipo X` sin alterar el alto de fila) + franja inferior 136 px (solo los 3 activos: puntaje, `0/2`, barra de espera).
    - `cierre`: `repaso` (3 tarjetas técnicas) y `tabla` (7 equipos).
    - `podio`: 1.º–3.º + 4.º–7.º; variante Muerte Súbita sobre `ronda` (1 cápsula, `03:00`, solo los empatados).
-4. **Consola del expositor (≥ 1366×768):** flujo `Equipo activo → Clic en línea → Tipo IEEE → Verificación privada`. Si coincide: criterio + ejemplo guía y los botones "Entrada válida (Acertar)" / "Entrada no provoca falla (Espera 15 s)". Si no: diagnóstico privado ("Línea sin falta" / "Tipo IEEE incorrecto") + "Aplicar espera 15 s". Controles siempre visibles: Pausar/Reanudar, +30 s, Deshacer, Revelar faltas pendientes, Claro/Oscuro, Sonido, editor de nombres, Abrir Proyector y Reiniciar.
+4. **Consola del expositor (≥ 1366×768):** flujo `Equipo activo → Clic en línea → Técnica → Verificación privada`. Si coincide: criterio + ejemplo guía y los botones "Entrada válida (Acertar)" / "Entrada no provoca falla (Espera 15 s)". Si no: diagnóstico privado ("Línea sin falta" / "Técnica incorrecta") + "Aplicar espera 15 s". Controles siempre visibles: Pausar/Reanudar, +30 s, Deshacer, Revelar faltas pendientes, Claro/Oscuro, Sonido, editor de nombres, Abrir Proyector y Reiniciar.
 5. **Componentes y estados:** cápsulas (`oculta`, `descubierta`, `reveladaSinPuntos`), línea de código, tarjeta de equipo (`activo`, `enfriamiento`, `topeAlcanzado`), cintillo y alertas de reloj (< 45 s ámbar, < 15 s rojo).
 6. **Iconografía, movimiento y audio:** inventario de SVG locales en `assets/icons/`, transiciones de 200–300 ms y 4 sonidos Web Audio (sorteo, acierto, espera, fin de tiempo) silenciables.
 7. **Atajos:** `Espacio` (reloj), `S` (sortear), `M` (marcador), `Ctrl+Z` (deshacer), `Esc` (limpiar selección), `F11` (pantalla completa).
@@ -48,4 +48,4 @@ Reglas, contenido, esquemas de datos y código CSS/HTML/JS.
 ## Criterio de aceptación
 - Las 5 pantallas suman ≤ 1016 px de alto y ≤ 1840 px de ancho con los **textos reales** de `ROUNDS.md`.
 - Todos los ratios de contraste declarados están calculados.
-- Los IDs de pantalla, los estados y los 7 tipos IEEE coinciden letra por letra con `GDD.md` y `ARCHITECTURE.md`.
+- Los IDs de pantalla, los estados y los 6 técnicas coinciden letra por letra con `GDD.md` y `ARCHITECTURE.md`.

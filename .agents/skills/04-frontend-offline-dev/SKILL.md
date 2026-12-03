@@ -28,7 +28,7 @@ Traducir los contratos congelados a una aplicación que **funcione en el aula si
 1. **Cero red:** ninguna URL `http://` o `https://` en HTML, CSS o JS. Fuentes `.woff2` locales con fallback de sistema e íconos SVG locales o inline.
 2. **Doble compatibilidad:** sin `type="module"` ni `fetch()`; `<script>` clásicos en el orden de `ARCHITECTURE.md` bajo `window.CazaApp`. `sync.js` usa `BroadcastChannel('caza-de-la-falta')` + `postMessage` sobre `window.open('proyector.html', 'CazaProyector')`.
 3. **Privacidad del proyector:** `proyector.html` no carga `rounds-data.js` y solo renderiza el payload de `getPublicState`. Una falta `oculta` llega como `{ id, estado: 'oculta' }`.
-4. **Fidelidad al contenido:** `rounds-data.js` reproduce carácter por carácter el pseudocódigo, las líneas, las claves IEEE y los ejemplos de `ROUNDS.md`.
+4. **Fidelidad al contenido:** `rounds-data.js` reproduce carácter por carácter el pseudocódigo, las líneas, las técnicas y los ejemplos de `ROUNDS.md`.
 
 ## Funcionalidades obligatorias
 - `highlighter.js`: palabras clave en español (`ALGORITMO`, `INICIO`, `FIN`, `SI`, `ENTONCES`, `SINO`, `FIN_SI`, `PARA`, `HASTA`, `MIENTRAS`, `HACER`, `FIN_PARA`, `FIN_MIENTRAS`, `RETORNAR`, `Y`, `O`, `NO`), literales y operadores, con los 4 tonos de `ART.md`.

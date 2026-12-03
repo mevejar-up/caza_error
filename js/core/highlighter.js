@@ -106,25 +106,24 @@
           const tipoInfo = tiposMap[f.tipoFaltaIEEE];
           const tipoLabel = tipoInfo ? tipoInfo.etiquetaCorta : (f.tipoFaltaIEEE || "");
           const linesBadge = CazaApp.formatLinesLabel(f.lineasAfectadas);
-          const edgeClass = lineStr.length > 40 ? " badge-top-edge" : "";
 
           if (f.estado === "descubierta") {
             const eq = equiposById[f.equipoGanadorId];
             const eqName = eq ? eq.nombre : ("Eq " + f.equipoGanadorId);
             badgeHtml =
-              '<span class="line-badge line-badge-discovered' + edgeClass + '">' +
+              '<span class="line-badge line-badge-discovered">' +
               CazaApp.iconSvg("check-circle", 14) +
               "<span>" + esc(f.id + " · " + tipoLabel + " · " + eqName + (f.lineasAfectadas.length > 1 ? " · " + linesBadge : "")) + "</span>" +
               "</span>";
           } else if (f.estado === "reveladaSinPuntos") {
             badgeHtml =
-              '<span class="line-badge line-badge-revealed' + edgeClass + '">' +
+              '<span class="line-badge line-badge-revealed">' +
               CazaApp.iconSvg("eye", 14) +
               "<span>" + esc(f.id + " · " + tipoLabel + " · REVELADA" + (f.lineasAfectadas.length > 1 ? " · " + linesBadge : "")) + "</span>" +
               "</span>";
           } else if (showPrivateBadges) {
             badgeHtml =
-              '<span class="line-badge line-badge-private' + edgeClass + '">' +
+              '<span class="line-badge line-badge-private">' +
               esc(f.id + " · " + tipoLabel) +
               "</span>";
           }

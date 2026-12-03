@@ -1,294 +1,238 @@
-# Banco de Rondas Validado — "Caza de la falta"
+# Banco de Rondas — "Caza de la falta" (caso AguaClara)
 
-> **Documento congelado de Fase 1 (Agente 02: Diseñador Pedagógico y de Reglas).**  
-> Contiene las **4 rondas progresivas + 1 ronda oculta de Muerte Súbita** (`13` faltas totales), sus especificaciones acotadas para `1920×1080`, pseudocódigos numerados (`≤ 58` caracteres/línea) y trazas de verificación.
-
----
-
-## Ronda 1 — Básica (`100 pts`, `240 s`, 16 líneas)
-
-- **Título:** Descuento en tienda de libros
-- **Dificultad:** `Básica` | **Puntos por falta:** `100` | **Tiempo límite:** `240 s` (`04:00`)
-
-### Especificación
-- **Contexto:** Calcula el total a pagar por la compra de libros aplicando descuento por volumen y bono estudiantil.
-- **Entradas:** `cant` (entero `>= 0`), `precio` (número `>= 0`), `esEstudiante` (booleano `VERDADERO`/`FALSO`).
-- **Salida esperada:** `total` numérico a pagar (`>= 0`).
-- **Reglas de negocio:**
-  1. Si `cant` es `3` o más libros, se aplica un descuento del `20%` sobre el subtotal (`cant * precio`).
-  2. Si `esEstudiante` es `VERDADERO`, se restan `10` unidades adicionales al total con descuento.
-  3. El total final nunca puede ser negativo; si resulta menor que `0`, debe retornarse `0`.
-
-### Pseudocódigo numerado (`16` líneas · máx. `52` caracteres)
-```text
-01 ALGORITMO calcularCompra(cant, precio, esEstudiante)
-02 INICIO
-03   subtotal <- cant * precio
-04   descuento <- 0
-05   SI cant > 3 ENTONCES
-06     descuento <- subtotal * 0.20
-07   FIN_SI
-08   total <- subtotal + descuento
-09   SI esEstudiante = VERDADERO ENTONCES
-10     total <- total - 10
-11   FIN_SI
-12   SI total < 0 ENTONCES
-13     total <- -1
-14   FIN_SI
-15   RETORNAR total
-16 FIN
-```
-
-### Tabla de faltas (`3` faltas)
-| ID | Líneas | `tipoFaltaIEEE` | `descripcionFalta` (≤ 120 chars) | `criterioEntradaValida` | `ejemploGuia` |
-| :---: | :---: | :--- | :--- | :--- | :--- |
-| `F1` | `[5]` | `LOGICA` | Usa `cant > 3` en vez de `cant >= 3`, excluyendo el descuento al comprar exactamente 3 libros. | Cualquier entrada con `cant = 3`, `precio > 0`. | `cant=3, precio=20, esEstudiante=FALSO` → Esperada: `48` · Fallida: `60` |
-| `F2` | `[8]` | `CALCULO` | Suma el descuento (`subtotal + descuento`) en lugar de restarlo al calcular `total`. | Cualquier entrada que active descuento (`cant >= 4`, `precio > 0`, o `cant >= 3` si `F1` corregida). | `cant=4, precio=10, esEstudiante=FALSO` → Esperada: `32` · Fallida: `48` |
-| `F3` | `[13]` | `DATOS` | Asigna `-1` en vez de `0` cuando el total resulta negativo tras aplicar el bono estudiantil. | Cualquier entrada con `esEstudiante = VERDADERO` donde `subtotal < 10` (ej. `cant=1, precio=5`). | `cant=1, precio=5, esEstudiante=VERDADERO` → Esperada: `0` · Fallida: `-1` |
-
-### Trazas de verificación (R1)
-1. **Traza `F1` (`cant=3, precio=20, esEstudiante=FALSO`):**
-   - `L03`: `subtotal = 60`; `L04`: `descuento = 0`.
-   - `L05`: `3 > 3` es `FALSO` → omite `L06` (debió ser `3 >= 3`, dando `descuento = 12`).
-   - `L08`: `total = 60 + 0 = 60`. `L09` falsa, `L12` falsa → `L15` retorna **`60`** (`!== 48` esperada).
-2. **Traza `F2` (`cant=4, precio=10, esEstudiante=FALSO`):**
-   - `L03`: `subtotal = 40`; `L05`: `4 > 3` es `VERDADERO` → `L06`: `descuento = 8`.
-   - `L08`: `total = 40 + 8 = 48` (debió ser `40 - 8 = 32`).
-   - `L09` falsa, `L12` falsa → `L15` retorna **`48`** (`!== 32` esperada).
-3. **Traza `F3` (`cant=1, precio=5, esEstudiante=VERDADERO`):**
-   - `L03`: `subtotal = 5`; `L05` falsa → `descuento = 0`; `L08`: `total = 5`.
-   - `L09` verdadera → `L10`: `total = 5 - 10 = -5`.
-   - `L12`: `-5 < 0` verdadera → `L13`: `total = -1` (debió ser `0`). `L15` retorna **`-1`** (`!== 0` esperada).
-4. **Versión corregida (`L05 >=`, `L08 -`, `L13 <- 0`):** Cumple exactamente las 3 reglas para todo `cant >= 0`, `precio >= 0` y booleano `esEstudiante`, sin defectos adicionales.
+> Agente 02. Las **4 rondas progresivas + 1 ronda oculta de Muerte Súbita** (`13` faltas) adaptadas al caso de estudio AguaClara (taller *La factura que nadie entendía*), con los mismos límites de `1920×1080`: `12–18` líneas (`10–14` en R5) y `≤ 58` caracteres por línea. Cada falta se asocia a la técnica de prueba que la detecta.
 
 ---
 
-## Ronda 2 — Intermedia (`150 pts`, `240 s`, 14 líneas)
+## Ronda 1 — Básica (`100 pts`, `240 s`, 13 líneas)
 
-- **Título:** Evaluación final de asignatura
-- **Dificultad:** `Intermedia` | **Puntos por falta:** `150` | **Tiempo límite:** `240 s` (`04:00`)
+- **Título:** Tramo de consumo AguaClara
+- **Dificultad:** `Básica` | **Puntos por falta:** `100` | **Tiempo límite:** `240 s`
 
 ### Especificación
-- **Contexto:** Determina si un estudiante aprueba una asignatura según su nota ponderada y porcentaje de asistencia.
-- **Entradas:** `evaluarCurso(examen, taller, asistencia)` — tres enteros `0..100` en ese orden estricto.
-- **Salida esperada:** texto `"APROBADO"` o `"REPROBADO"`.
-- **Reglas de negocio:**
-  1. La firma debe recibir los parámetros en el orden `(examen, taller, asistencia)`.
-  2. Si `asistencia` es estrictamente menor que `75`, retorna `"REPROBADO"` de inmediato.
-  3. La nota final es `examen * 0.7 + taller * 0.3`; aprueba si y solo si la nota final es `>= 60`.
+- **Contexto:** Clasifica el consumo de agua de un mes en el tramo tarifario que le corresponde.
+- **Recibe:** El consumo del mes, en m³ enteros.
+- **Devuelve:** El tramo: "BÁSICO", "COMPLEMENTARIO" o "SUNTUARIO". Si el consumo no es válido, "NO VÁLIDO".
+- **Reglas:**
+  - Un consumo es válido si está entre 0 y 200 m³.
+  - Hasta 20 m³ es básico; de 21 a 40 m³, complementario.
+  - Desde 41 m³ es suntuario.
 
-### Pseudocódigo numerado (`14` líneas · máx. `50` caracteres)
+### Pseudocódigo numerado (`13` líneas · máx. `42` caracteres)
 ```text
-01 ALGORITMO evaluarCurso(taller, examen, asistencia)
+01 ALGORITMO tramoDeConsumo(consumo)
 02 INICIO
-03   SI asistencia <= 75 ENTONCES
-04     RETORNAR "REPROBADO"
+03   SI consumo < 0 O consumo > 2000 ENTONCES
+04     RETORNAR "NO VÁLIDO"
 05   FIN_SI
-06   nota <- examen * 0.7 + taller * 0.3
-07   estado <- "APROBADO"
-08   minimo <- 60
-09   cumpleNota <- (nota >= minimo)
-10   SI cumpleNota ENTONCES
-11     estado <- "APROBADO"
-12   FIN_SI
-13   RETORNAR estado
-14 FIN
+06   SI consumo < 20 ENTONCES
+07     RETORNAR "BÁSICO"
+08   FIN_SI
+09   SI consumo <= 41 ENTONCES
+10     RETORNAR "COMPLEMENTARIO"
+11   FIN_SI
+12   RETORNAR "SUNTUARIO"
+13 FIN
 ```
 
-### Tabla de faltas (`3` faltas)
-| ID | Líneas | `tipoFaltaIEEE` | `descripcionFalta` (≤ 120 chars) | `criterioEntradaValida` | `ejemploGuia` |
+### Tabla de faltas
+| ID | Líneas | Técnica (`tipoFaltaIEEE`) | `descripcionFalta` | `criterioEntradaValida` | `ejemploGuia` |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| `F1` | `[1]` | `INTERFAZ` | La firma invierte `taller` y `examen` (`(taller, examen, asistencia)`), cruzando los pesos `0.7` y `0.3`. | `asistencia > 75` con `examen != taller` tal que cruzar pesos cambie el umbral `60`. | `examen=20, taller=80, asistencia=80` → Esperada: `"REPROBADO"` · Fallida: `"APROBADO"` |
-| `F2` | `[3]` | `LOGICA` | Usa `asistencia <= 75` en vez de `asistencia < 75`, reprobando erróneamente el límite exacto `75`. | Cualquier entrada con `asistencia = 75` y nota aprobatoria (`>= 60`). | `examen=80, taller=80, asistencia=75` → Esperada: `"APROBADO"` · Fallida: `"REPROBADO"` |
-| `F3` | `[7]` | `DATOS` | Inicializa `estado <- "APROBADO"` en lugar de `"REPROBADO"`, aprobando notas inferiores a `60`. | Cualquier entrada con `asistencia > 75` y nota final `< 60` (aunque se crucen `examen` y `taller`). | `examen=40, taller=40, asistencia=80` → Esperada: `"REPROBADO"` · Fallida: `"APROBADO"` |
+| `F1` | `[3]` | `ROBUSTEZ` | El límite superior quedó en 2000 en vez de 200, así que un consumo fuera de rango se clasifica como suntuario. | Cualquier consumo entre 201 y 2000 m³. | Consumo de 201 m³ → Esperado: `"NO VÁLIDO"` · Obtenido: `"SUNTUARIO"` |
+| `F2` | `[6]` | `VALOR_LIMITE` | Usa < 20 en lugar de <= 20, así que 20 m³ se clasifica como complementario y no como básico. | Un consumo de exactamente 20 m³. | Consumo de 20 m³ → Esperado: `"BÁSICO"` · Obtenido: `"COMPLEMENTARIO"` |
+| `F3` | `[9]` | `VALOR_LIMITE` | Compara con 41 en lugar de 40, así que 41 m³ queda como complementario cuando ya es suntuario. | Un consumo de exactamente 41 m³. | Consumo de 41 m³ → Esperado: `"SUNTUARIO"` · Obtenido: `"COMPLEMENTARIO"` |
 
-### Trazas de verificación (R2)
-1. **Traza `F1` (`evaluarCurso(20, 80, 80)`):**
-   - La especificación envía `examen=20, taller=80, asistencia=80` (nota esperada: `20*0.7 + 80*0.3 = 14 + 24 = 38 < 60` → `"REPROBADO"`).
-   - Por `L01`, el algoritmo recibe `taller=20, examen=80, asistencia=80`.
-   - `L03`: `80 <= 75` falsa. `L06`: `nota = 80*0.7 + 20*0.3 = 56 + 6 = 62 >= 60`.
-   - `L10` verdadera → `L13` retorna **`"APROBADO"`** (`!== "REPROBADO"` esperada; falla incluso si `F2` y `F3` ya estuvieran corregidas).
-2. **Traza `F2` (`evaluarCurso(80, 80, 75)`):**
-   - `L01`: `taller=80, examen=80, asistencia=75`.
-   - `L03`: `75 <= 75` es `VERDADERO` (debió ser `75 < 75` falso) → `L04` retorna **`"REPROBADO"`** (`!== "APROBADO"` esperada, pues nota `80 >= 60`).
-3. **Traza `F3` (`evaluarCurso(40, 40, 80)`):**
-   - `L03`: `80 <= 75` falsa. `L06`: `nota = 40*0.7 + 40*0.3 = 40`.
-   - `L07`: `estado = "APROBADO"` (debió ser `"REPROBADO"`). `L09`: `40 >= 60` es `FALSO` → omite `L11`.
-   - `L13` retorna **`"APROBADO"`** (`!== "REPROBADO"` esperada).
-4. **Versión corregida (`L01 (examen, taller, asistencia)`, `L03 <`, `L07 <- "REPROBADO"`):** Cumple exactamente las 3 reglas sin defectos adicionales.
+**Versión corregida:** `L03 consumo > 200`, `L06 consumo <= 20`, `L09 consumo <= 40`. Cumple todas las reglas.
+
+---
+
+## Ronda 2 — Intermedia (`150 pts`, `240 s`, 15 líneas)
+
+- **Título:** Consumo estimado por medidor dañado
+- **Dificultad:** `Intermedia` | **Puntos por falta:** `150` | **Tiempo límite:** `240 s`
+
+### Especificación
+- **Contexto:** Cuando el medidor se daña, AguaClara estima el consumo con el historial de los últimos 6 meses.
+- **Recibe:** El historial de 6 meses. Un mes sin lectura vale -1.
+- **Devuelve:** El consumo estimado en m³, o -1 si no se puede estimar.
+- **Reglas:**
+  - Los meses sin lectura no cuentan.
+  - El estimado es el promedio de los meses con lectura, redondeado hacia abajo.
+  - Con menos de 3 meses con lectura no se estima: se pide visita técnica (-1).
+
+### Pseudocódigo numerado (`15` líneas · máx. `36` caracteres)
+```text
+01 ALGORITMO consumoEstimado(historial)
+02 INICIO
+03   suma <- 0
+04   meses <- 0
+05   PARA i <- 1 HASTA 5 HACER
+06     SI historial[i] >= 0 ENTONCES
+07       suma <- suma + historial[i]
+08       meses <- meses + 1
+09     FIN_SI
+10   FIN_PARA
+11   SI meses <= 3 ENTONCES
+12     RETORNAR -1
+13   FIN_SI
+14   RETORNAR PISO(suma / 6)
+15 FIN
+```
+
+### Tabla de faltas
+| ID | Líneas | Técnica (`tipoFaltaIEEE`) | `descripcionFalta` | `criterioEntradaValida` | `ejemploGuia` |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| `F1` | `[5]` | `COBERTURA` | El ciclo va hasta 5 en lugar de 6 y nunca lee el sexto mes. | Un historial con lectura en el sexto mes que cambie el resultado. | Historial [-1, -1, -1, 10, 20, 30] → Esperado: `20` · Obtenido: `-1` |
+| `F2` | `[11]` | `VALOR_LIMITE` | Usa <= 3 en lugar de < 3, así que con exactamente 3 meses de lectura no estima, aunque debería. | Exactamente 3 meses con lectura entre los primeros 5. | Historial [10, 20, 30, -1, -1, -1] → Esperado: `20` · Obtenido: `-1` |
+| `F3` | `[14]` | `PARTICION` | Divide entre 6 en lugar de entre los meses con lectura, así que los meses vacíos bajan el promedio. | 4 o 5 meses con lectura y al menos un mes sin lectura. | Historial [12, 12, 12, 12, -1, -1] → Esperado: `12` · Obtenido: `8` |
+
+**Versión corregida:** `L05 HASTA 6`, `L11 meses < 3`, `L14 PISO(suma / meses)`. Cumple todas las reglas.
 
 ---
 
 ## Ronda 3 — Avanzada (`200 pts`, `240 s`, 17 líneas)
 
-- **Título:** Promedio de temperaturas válidas
-- **Dificultad:** `Avanzada` | **Puntos por falta:** `200` | **Tiempo límite:** `240 s` (`04:00`)
+- **Título:** Valor de la factura AguaClara
+- **Dificultad:** `Avanzada` | **Puntos por falta:** `200` | **Tiempo límite:** `240 s`
 
 ### Especificación
-- **Contexto:** Calcula el promedio aritmético de las lecturas térmicas dentro del rango operativo válido.
-- **Entradas:** `lecturas` (lista de `0` a `4` números enteros).
-- **Salida esperada:** número decimal o entero con el promedio válido (`0` si no hay válidas).
-- **Reglas de negocio:**
-  1. Una lectura es válida si y solo si está en el rango inclusivo `0 <= temp <= 100`.
-  2. Las lecturas fuera de rango se ignoran por completo (no suman ni cuentan en el divisor).
-  3. Si la lista está vacía o ninguna lectura es válida, retorna `0`.
-  4. En caso contrario, retorna `suma_validas / cantidad_validas`.
+- **Contexto:** Calcula cuánto paga un suscriptor de AguaClara por el agua del mes.
+- **Recibe:** El consumo del mes en m³, el estrato (1 a 6) y si quedó debiendo el mes anterior (mora).
+- **Devuelve:** El valor a pagar en pesos, o "LECTURA NO VÁLIDA".
+- **Reglas:**
+  - Si el consumo es negativo o supera 200 m³, la lectura no es válida.
+  - Se cobra un cargo fijo de $8.000 más el agua: $2.000 por m³ hasta 20 m³, $2.500 de 21 a 40 y $3.500 desde 41.
+  - Los estratos 1 y 2 tienen 40 % de descuento, solo en los primeros 20 m³.
+  - Si hay mora, se suman $5.000.
 
-### Pseudocódigo numerado (`17` líneas · máx. `37` caracteres)
+### Pseudocódigo numerado (`17` líneas · máx. `52` caracteres)
 ```text
-01 ALGORITMO promedioValido(lecturas)
+01 ALGORITMO valorFactura(consumo, estrato, mora)
 02 INICIO
-03   suma <- 1
-04   validas <- 0
-05   n <- LONGITUD(lecturas)
-06   PARA i <- 0 HASTA n - 1 HACER
-07     temp <- lecturas[i]
-08     SI temp > 0 Y temp < 100 ENTONCES
-09       suma <- suma + temp
-10       validas <- validas + 1
-11     FIN_SI
-12   FIN_PARA
-13   SI validas = 0 ENTONCES
-14     RETORNAR 0
+03   SI consumo > 200 ENTONCES
+04     RETORNAR "LECTURA NO VÁLIDA"
+05   FIN_SI
+06   basico <- MINIMO(consumo, 20)
+07   compl <- MINIMO(MAXIMO(consumo - 20, 0), 20)
+08   suntuario <- MAXIMO(consumo - 40, 0)
+09   valor <- basico*2000 + compl*2500 + suntuario*3500
+10   SI estrato = 1 O estrato = 2 ENTONCES
+11     valor <- valor - valor * 0.40
+12   FIN_SI
+13   SI mora = VERDADERO ENTONCES
+14     valor <- valor + 5000
 15   FIN_SI
-16   RETORNAR suma / n
+16   RETORNAR valor
 17 FIN
 ```
 
-### Tabla de faltas (`3` faltas)
-| ID | Líneas | `tipoFaltaIEEE` | `descripcionFalta` (≤ 120 chars) | `criterioEntradaValida` | `ejemploGuia` |
+### Tabla de faltas
+| ID | Líneas | Técnica (`tipoFaltaIEEE`) | `descripcionFalta` | `criterioEntradaValida` | `ejemploGuia` |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| `F1` | `[3]` | `DATOS` | Inicializa el acumulador `suma <- 1` en lugar de `0`, sesgando todo promedio con al menos una lectura válida. | Cualquier lista con al menos 1 lectura válida en `(0, 100)` (ej. `[20, 40]`). | `lecturas=[20, 40]` → Esperada: `30` · Fallida: `30.5` |
-| `F2` | `[8]` | `LOGICA` | Usa rango estricto `temp > 0 Y temp < 100` en vez de inclusivo `>= 0` y `<= 100`, excluyendo los extremos. | Lista que contenga `0` o `100` (ej. `[0, 100]` o `[0, 20]`). | `lecturas=[0, 100]` → Esperada: `50` · Fallida: `0` |
-| `F3` | `[16]` | `CALCULO` | Divide `suma / n` (total de elementos) en lugar de `suma / validas`, incluyendo lecturas descartadas en el divisor. | Lista mixta con al menos 1 lectura válida en `(0, 100)` y 1 inválida (ej. `[-10, 40]`). | `lecturas=[-10, 40]` → Esperada: `40` · Fallida: `20.5` |
+| `F1` | `[3]` | `ROBUSTEZ` | Solo revisa si el consumo pasa de 200; un consumo negativo se factura en vez de rechazarse. | Cualquier consumo negativo. | Consumo de -1 m³, estrato 3, sin mora → Esperado: `"LECTURA NO VÁLIDA"` · Obtenido: `-2000` |
+| `F2` | `[11]` | `TABLA_DECISION` | Aplica el 40 % a toda la factura en lugar de solo a los primeros 20 m³. | Estrato 1 o 2 con más de 20 m³. | Consumo de 25 m³, estrato 2, sin mora → Esperado: `44500` · Obtenido: `31500` |
+| `F3` | `[16]` | `PARTICION` | Olvida sumar el cargo fijo de $8.000 al final. | Cualquier consumo válido. | Consumo de 0 m³, estrato 3, sin mora → Esperado: `8000` · Obtenido: `0` |
 
-### Trazas de verificación (R3)
-1. **Traza `F1` (`lecturas = [20, 40]`):**
-   - `L03`: `suma = 1` (debió ser `0`); `L04`: `validas = 0`; `L05`: `n = 2`.
-   - `i=0`: `temp=20` válida → `suma = 21, validas = 1`.
-   - `i=1`: `temp=40` válida → `suma = 61, validas = 2`.
-   - `L16`: retorna `61 / 2 =` **`30.5`** (`!== 30` esperada).
-2. **Traza `F2` (`lecturas = [0, 100]`):**
-   - `i=0`: `0 > 0` es `FALSO` → ignorado (debió ser válido).
-   - `i=1`: `100 < 100` es `FALSO` → ignorado (debió ser válido).
-   - `L13`: `validas = 0` → `L14` retorna **`0`** (`!== 50` esperada).
-3. **Traza `F3` (`lecturas = [-10, 40]`):**
-   - `L05`: `n = 2`. `i=0`: `-10` ignorada; `i=1`: `40` válida → `suma = 41` (`40` si `F1` corregida), `validas = 1`.
-   - `L16`: retorna `41 / 2 =` **`20.5`** (o `20` con `F1` corregida; en ambos casos `!== 40` esperada).
-4. **Versión corregida (`L03 <- 0`, `L08 >= 0 Y <= 100`, `L16 suma / validas`):** Maneja lista vacía (`n=0`, el ciclo `0 HASTA -1` no itera y `L13` retorna `0`), todas inválidas (`L13` retorna `0`), fronteras `0`/`100` y listas mixtas.
+**Versión corregida:** `L03 consumo < 0 O consumo > 200`, `L11 valor <- valor - basico * 2000 * 0.40`, `L16 RETORNAR valor + 8000`. Cumple todas las reglas.
 
 ---
 
 ## Ronda 4 — Experta (`250 pts`, `240 s`, 18 líneas)
 
-- **Título:** Control de inventario y alerta de reposición
-- **Dificultad:** `Experta` | **Puntos por falta:** `250` | **Tiempo límite:** `240 s` (`04:00`)
+- **Título:** Registro de un pago en la app
+- **Dificultad:** `Experta` | **Puntos por falta:** `250` | **Tiempo límite:** `240 s`
 
 ### Especificación
-- **Contexto:** Procesa una secuencia de movimientos de bodega y decide si debe emitirse alerta de reposición.
-- **Entradas:** `stockIni` (`>= 0`), `capacidad` (`> 0`), `movs` (lista de `0–4` enteros: `+` entrada, `-` salida).
-- **Salida esperada:** texto `"REPONER"` o `"OK"`.
-- **Reglas de negocio:**
-  1. Se parte de `stock = stockIni` y se procesa cada movimiento `m` en orden secuencial.
-  2. Si `stock + m >= 0`, se aplica (`stock <- stock + m`); si dejaría el inventario negativo, el movimiento se ignora y `stock` no cambia.
-  3. Tras procesar los movimientos, se calcula el porcentaje `porc = (stock * 100) / capacidad`.
-  4. Si `porc < 20`, retorna `"REPONER"`; en caso contrario retorna `"OK"`.
+- **Contexto:** Registra el pago de una factura desde la app de AguaClara.
+- **Recibe:** El usuario con sesión (idSesion), el que envía la app (idSol), la factura (fac), el valor y el día del pago.
+- **Devuelve:** "PAGO REGISTRADO" y la factura actualizada, o un mensaje de rechazo.
+- **Reglas:**
+  - Cada suscriptor solo puede pagar sus propias facturas; si no, "ACCESO DENEGADO".
+  - El valor debe ser mayor que 0 y no superar el saldo; si no, "VALOR NO VÁLIDO".
+  - Pagar después del día límite genera un recargo de $5.000; el mismo día límite, no.
+  - Si el saldo queda en $0, la factura pasa a "PAGADA".
 
-### Pseudocódigo numerado (`18` líneas · máx. `49` caracteres)
+### Pseudocódigo numerado (`18` líneas · máx. `57` caracteres)
 ```text
-01 ALGORITMO evaluarStock(stockIni, capacidad, movs)
+01 ALGORITMO registrarPago(idSesion, idSol, fac, valor, dia)
 02 INICIO
-03   stock <- stockIni
-04   n <- LONGITUD(movs)
-05   PARA i <- 0 HASTA n - 1 HACER
-06     m <- movs[i]
-07     SI stockIni + m >= 0 ENTONCES
-08       stock <- stock + m
-09     SINO
-10       stock <- 0
-11     FIN_SI
-12   FIN_PARA
-13   porc <- (stock * capacidad) / 100
-14   SI porc < 20 ENTONCES
-15     RETORNAR "REPONER"
-16   FIN_SI
-17   RETORNAR "OK"
+03   SI fac.idSuscriptor != idSol ENTONCES
+04     RETORNAR "ACCESO DENEGADO"
+05   FIN_SI
+06   SI valor <= 0 O valor > fac.saldo ENTONCES
+07     RETORNAR "VALOR NO VÁLIDO"
+08   FIN_SI
+09   SI dia >= fac.diaLimite ENTONCES
+10     fac.recargo <- 5000
+11   FIN_SI
+12   fac.saldo <- fac.saldo - valor
+13   SI fac.saldo < 0 ENTONCES
+14     fac.estado <- "PAGADA"
+15   FIN_SI
+16   GUARDAR(fac)
+17   RETORNAR "PAGO REGISTRADO"
 18 FIN
 ```
 
-### Tabla de faltas (`3` faltas)
-| ID | Líneas | `tipoFaltaIEEE` | `descripcionFalta` (≤ 120 chars) | `criterioEntradaValida` | `ejemploGuia` |
+### Tabla de faltas
+| ID | Líneas | Técnica (`tipoFaltaIEEE`) | `descripcionFalta` | `criterioEntradaValida` | `ejemploGuia` |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| `F1` | `[7]` | `DATOS` | Valida `stockIni + m >= 0` en lugar de usar el `stock` acumulado actualizado en iteraciones previas. | Lista con al menos 2 retiros donde cada `m` cumpla `stockIni + m >= 0`, pero `stock + m < 0`. | `stockIni=50, capacidad=100, movs=[-25, -40]` → Esperada: `"OK"` · Fallida: `"REPONER"` |
-| `F2` | `[9, 10]` | `LOGICA` | La rama `SINO` pone `stock <- 0` cuando el movimiento es inválido, en vez de ignorarlo sin alterar `stock`. | Un movimiento negativo mayor al `stock` actual (ej. `movs=[-60]` con `stockIni=50`) que deba ignorarse y mantener `"OK"`. | `stockIni=50, capacidad=100, movs=[-60]` → Esperada: `"OK"` · Fallida: `"REPONER"` |
-| `F3` | `[13]` | `CALCULO` | Calcula `(stock * capacidad) / 100` en vez de `(stock * 100) / capacidad`, distorsionando el porcentaje. | Cualquier entrada válida donde `(stock * 100) / capacidad >= 20`, pero `(stock * capacidad) / 100 < 20`. | `stockIni=15, capacidad=50, movs=[]` → Esperada: `"OK"` · Fallida: `"REPONER"` |
+| `F1` | `[3]` | `SEGURIDAD` | Compara con idSol, que lo envía la app, en lugar de idSesion: cualquiera puede pagar facturas ajenas. | Una sesión que intenta pagar la factura de otro suscriptor. | La sesión 1001 paga 32000 de la factura de 2002 (saldo 32000) → Esperado: `"ACCESO DENEGADO"` · Obtenido: `"PAGO REGISTRADO"` |
+| `F2` | `[9]` | `VALOR_LIMITE` | Usa >= en lugar de >, así que cobra recargo el mismo día límite. | Un pago válido hecho justo el día límite. | Factura propia con saldo 44500; paga 30000 el día límite → Esperado: `Sin recargo` · Obtenido: `Recargo de 5000` |
+| `F3` | `[13]` | `COBERTURA` | Pregunta si el saldo es menor que 0 en lugar de igual a 0; eso nunca pasa y la factura no queda pagada. | Un pago válido por el saldo completo. | Factura propia con saldo 44500; paga 44500 antes del límite → Esperado: `"PAGADA"` · Obtenido: `"PENDIENTE"` |
 
-### Trazas de verificación (R4)
-1. **Traza `F1` (`stockIni=50, capacidad=100, movs=[-25, -40]`):**
-   - Regla 2 esperada: `i=0` (`50-25=25 >= 0` → `stock=25`); `i=1` (`25-40=-15 < 0` → se ignora, `stock=25`). `porc = (25*100)/100 = 25 >= 20` → **`"OK"`**.
-   - Código actual: `i=0` → `stock=25`; `i=1`: `L07` evalúa `stockIni + m = 50 + (-40) = 10 >= 0` (verdadero) → `L08`: `stock = 25 - 40 = -15`. `L13`: `porc = -15 < 20` → `L15` retorna **`"REPONER"`** (`!== "OK"` esperada).
-2. **Traza `F2` (`stockIni=50, capacidad=100, movs=[-60]`):**
-   - Regla 2 esperada: `50 + (-60) = -10 < 0` → se ignora, `stock = 50`, `porc = 50 >= 20` → **`"OK"`**.
-   - Código actual: `L07`: `50 - 60 >= 0` falso → entra a `SINO` (`L09`–`L10`) y fija `stock = 0`. `L13`: `porc = 0 < 20` → retorna **`"REPONER"`** (`!== "OK"` esperada).
-3. **Traza `F3` (`stockIni=15, capacidad=50, movs=[]`):**
-   - Esperada: `stock = 15`, `porc = (15 * 100) / 50 = 30 >= 20` → **`"OK"`**.
-   - Código actual: `L13`: `porc = (15 * 50) / 100 = 7.5 < 20` → `L15` retorna **`"REPONER"`** (`!== "OK"` esperada).
-4. **Versión corregida (`L07 stock + m >= 0`, eliminar `L09`–`L10`, `L13 (stock * 100) / capacidad`):** Cumple exactamente las 4 reglas para `capacidad > 0` y `movs` de `0–4` elementos.
+**Versión corregida:** `L03 != idSesion`, `L09 dia > fac.diaLimite`, `L13 fac.saldo = 0`. Cumple todas las reglas.
 
 ---
 
 ## Ronda 5 — Muerte Súbita (`Desempate`, `180 s`, 11 líneas, 1 falta)
 
-- **Título:** Validador de PIN numérico
-- **Dificultad:** `Muerte Súbita` | **Puntos por falta:** `100` (desempate 1.er lugar) | **Tiempo límite:** `180 s` (`03:00`)
+- **Título:** Criterio de cierre por mutación
+- **Dificultad:** `Muerte Súbita` | **Puntos por falta:** `100` | **Tiempo límite:** `180 s`
 
 ### Especificación
-- **Contexto:** Valida si un PIN bancario cumple la longitud exigida y evita el código trivial de puros ceros.
-- **Entradas:** `pin` (lista de dígitos enteros `0..9`, p. ej. `[1, 2, 3, 0]`).
-- **Salida esperada:** booleano `VERDADERO` o `FALSO`.
-- **Reglas de negocio:**
-  1. El `pin` debe tener exactamente `4` dígitos.
-  2. Debe contener al menos un dígito distinto de `0` (rechaza `[0, 0, 0, 0]`).
-  3. Solo si cumple ambas condiciones retorna `VERDADERO`; de lo contrario retorna `FALSO`.
+- **Contexto:** AguaClara da por terminadas las pruebas cuando la puntuación de mutación llega al 80 %.
+- **Recibe:** Los mutantes que eliminaron las pruebas y el total de mutantes generados.
+- **Devuelve:** VERDADERO si se cumple el criterio; FALSO si no.
+- **Reglas:**
+  - Sin mutantes generados, el resultado es FALSO.
+  - La puntuación es eliminados ÷ total × 100.
+  - Se cumple con una puntuación de 80 % o más.
 
-### Pseudocódigo numerado (`11` líneas · máx. `32` caracteres)
+### Pseudocódigo numerado (`11` líneas · máx. `41` caracteres)
 ```text
-01 ALGORITMO validarPin(pin)
+01 ALGORITMO cumpleCierre(eliminados, total)
 02 INICIO
-03   SI LONGITUD(pin) != 4 ENTONCES
+03   SI total <= 0 ENTONCES
 04     RETORNAR FALSO
 05   FIN_SI
-06   valido <- FALSO
-07   PARA i <- 0 HASTA 3 HACER
-08     valido <- (pin[i] != 0)
-09   FIN_PARA
-10   RETORNAR valido
+06   puntuacion <- eliminados / total * 100
+07   SI puntuacion > 80 ENTONCES
+08     RETORNAR VERDADERO
+09   FIN_SI
+10   RETORNAR FALSO
 11 FIN
 ```
 
-### Tabla de faltas (`1` falta)
-| ID | Líneas | `tipoFaltaIEEE` | `descripcionFalta` (≤ 120 chars) | `criterioEntradaValida` | `ejemploGuia` |
+### Tabla de faltas
+| ID | Líneas | Técnica (`tipoFaltaIEEE`) | `descripcionFalta` | `criterioEntradaValida` | `ejemploGuia` |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| `F1` | `[8]` | `LOGICA` | Sobrescribe `valido` en cada dígito en vez de acumular (`valido O ...`), dejando solo el resultado del último dígito. | Cualquier PIN de 4 dígitos que termine en `0` y tenga al menos un dígito distinto de `0`. | `pin=[1, 2, 3, 0]` → Esperada: `VERDADERO` · Fallida: `FALSO` |
+| `F1` | `[7]` | `VALOR_LIMITE` | Usa > 80 en lugar de >= 80, así que exactamente el 80 % no cumple el criterio. | Una puntuación de exactamente 80 %, por ejemplo 40 de 50. | 40 eliminados de 50 → Esperado: `VERDADERO` · Obtenido: `FALSO` |
 
-### Traza de verificación (R5)
-1. **Traza `F1` (`pin = [1, 2, 3, 0]`):**
-   - `L03`: `LONGITUD(pin) = 4`, no retorna falso. `L06`: `valido = FALSO`.
-   - `i=0`: `valido = (1 != 0) = VERDADERO`.
-   - `i=1`: `valido = (2 != 0) = VERDADERO`.
-   - `i=2`: `valido = (3 != 0) = VERDADERO`.
-   - `i=3`: `valido = (0 != 0) = FALSO` (sobrescribe los `VERDADERO` previos en vez de mantener `valido <- valido O (pin[i] != 0)`).
-   - `L10` retorna **`FALSO`** (`!== VERDADERO` esperada).
-2. **Versión corregida (`L08 valido <- valido O (pin[i] != 0)`):** Retorna `FALSO` para longitudes `!= 4`, `FALSO` para `[0, 0, 0, 0]` y `VERDADERO` para cualquier PIN de 4 dígitos con al menos un dígito distinto de `0`.
+**Versión corregida:** `L07 puntuacion >= 80`. Cumple todas las reglas.
 
 ---
 
-## Resumen de métricas reales y aislamiento de faltas (Entrada para Fase 2)
+## Resumen de métricas y verificación
 
-| Ronda | Dificultad | Líneas reales | Límite permitido | Carácter más largo | Línea más larga | Faltas declaradas | Falla en modo completo y aislado |
-| :---: | :--- | :---: | :---: | :---: | :--- | :---: | :---: |
-| **R1** | Básica | `16` | `12–18` | `52` *(≤ 58)* | `L01: ALGORITMO calcularCompra(cant, precio, esEstudiante)` | `3` (`F1`–`F3`) | Sí (`3/3`) |
-| **R2** | Intermedia | `14` | `12–18` | `50` *(≤ 58)* | `L01: ALGORITMO evaluarCurso(taller, examen, asistencia)` | `3` (`F1`–`F3`) | Sí (`3/3`) |
-| **R3** | Avanzada | `17` | `12–18` | `37` *(≤ 58)* | `L08:     SI temp > 0 Y temp < 100 ENTONCES` | `3` (`F1`–`F3`) | Sí (`3/3`) |
-| **R4** | Experta | `18` | `12–18` | `49` *(≤ 58)* | `L01: ALGORITMO evaluarStock(stockIni, capacidad, movs)` | `3` (`F1`–`F3`) | Sí (`3/3`) |
-| **R5** | Muerte Súbita | `11` | `10–14` | `32` *(≤ 58)* | `L03:   SI LONGITUD(pin) != 4 ENTONCES` | `1` (`F1`) | Sí (`1/1`) |
+Cada `ejemploGuia` se ejecutó con un script temporal en 3 modos: todas las faltas presentes (da `salidaFallida`), falta aislada (falla) y versión corregida (da `salidaEsperada`).
+
+| Ronda | Dificultad | Líneas | Límite | Máx. caracteres | Línea más larga | Técnicas | Falla completa y aislada |
+| :---: | :--- | :---: | :---: | :---: | :--- | :--- | :---: |
+| **R1** | Básica | `13` | `12–18` | `42` | `L03: SI consumo < 0 O consumo > 2000 ENTONCES` | Robustez, Valor límite, Valor límite | Sí |
+| **R2** | Intermedia | `15` | `12–18` | `36` | `L01: ALGORITMO consumoEstimado(historial)` | Cobertura, Valor límite, Partición | Sí |
+| **R3** | Avanzada | `17` | `12–18` | `52` | `L09: valor <- basico*2000 + compl*2500 + suntuario*3500` | Robustez, Tabla de decisión, Partición | Sí |
+| **R4** | Experta | `18` | `12–18` | `57` | `L01: ALGORITMO registrarPago(idSesion, idSol, fac, valor, dia)` | Seguridad, Valor límite, Cobertura | Sí |
+| **R5** | Muerte Súbita | `11` | `10–14` | `41` | `L01: ALGORITMO cumpleCierre(eliminados, total)` | Valor límite | Sí |
+
+**Reparto de técnicas (13 faltas):** Valor límite 5 · Robustez 2 · Partición de equivalencia 2 · Tabla de decisión 1 · Cobertura 2 · Prueba de seguridad 1.

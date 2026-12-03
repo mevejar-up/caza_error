@@ -65,7 +65,7 @@
   --fs-line-num: 22px;
   --fs-spec-heading: 23px;
   --fs-spec-body: 26px;
-  --fs-ieee-legend: 16px;
+  --fs-ieee-legend: 19px;
   --fs-team-card: 26px;
 
   /* Paleta Modo Claro (Default, >= 12:1) */
@@ -89,6 +89,10 @@
   --status-danger: #B91C1C;
   --status-danger-fg: #FFFFFF;
   --status-danger-soft: #FEE2E2;
+  --water-fill: rgba(8, 145, 178, 0.22);
+  --water-solid: #0891B2;
+  --water-deep: #0C3B54;
+  --water-bubble: rgba(8, 145, 178, 0.6);
   --status-muted-bg: #E2E8F0;
 
   /* Paleta oficial de los 7 equipos */
@@ -152,6 +156,10 @@
   --status-danger: #F87171;
   --status-danger-fg: #0B1220;
   --status-danger-soft: #4C1320;
+  --water-fill: rgba(34, 211, 238, 0.2);
+  --water-solid: #22D3EE;
+  --water-deep: #020617;
+  --water-bubble: rgba(165, 243, 252, 0.65);
   --status-muted-bg: #1E293B;
 
   --team-1: #60A5FA;

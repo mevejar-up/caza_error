@@ -24,7 +24,7 @@ Ser la **verificación independiente** entre fases: demostrar con evidencia (tra
 1. **Contenido (Gate 1, 13 faltas):**
    - Medir las líneas (12–18 en R1–R4; 10–14 en R5) y el ancho (≤ 58 caracteres).
    - Exactamente 3 faltas por ronda (1 en R5) y cero defectos accidentales.
-   - Las claves IEEE pertenecen al catálogo de 7; `descripcionFalta` ≤ 120 caracteres.
+   - Las técnicas pertenecen al catálogo de 6; `descripcionFalta` ≤ 120 caracteres.
    - Ejecutar cada `ejemploGuia` con un script temporal (fuera del repo): falla con todas las faltas, falla con la falta aislada y la versión corregida cumple las reglas.
 2. **Contratos (Gate 1):** `getPublicState` sin campos privados para faltas `oculta`; `proyector.html` no carga `rounds-data.js`; IDs, estados y claves coherentes entre los docs.
 3. **Sorteo:** simular ≥ 100 partidas (recomendado 1000):
@@ -36,7 +36,7 @@ Ser la **verificación independiente** entre fases: demostrar con evidencia (tra
 5. **Offline y privacidad (Gates 3 y 4):**
    - DevTools en modo Offline con `file://` y `localhost`: 0 peticiones externas, 0 errores 404/CORS y cero `http(s)://` en el código.
    - Inspeccionar el DOM y los mensajes recibidos por `proyector.html`: sin `lineasAfectadas`, `tipoFaltaIEEE`, `descripcionFalta`, `criterioEntradaValida` ni `ejemploGuia` de faltas ocultas.
-6. **Flujo de aula (Gate 4):** `Equipo → Línea → Tipo IEEE → Confirmar entrada`, espera de 15 s, tope 2/2, `Deshacer`, `F5` a mitad de ronda, Muerte Súbita por empate y pseudocódigos idénticos a `ROUNDS.md`.
+6. **Flujo de aula (Gate 4):** `Equipo → Línea → Técnica → Confirmar entrada`, espera de 15 s, tope 2/2, `Deshacer`, `F5` a mitad de ronda, Muerte Súbita por empate y pseudocódigos idénticos a `ROUNDS.md`.
 
 ## Severidad y enrutamiento
 | Severidad | Definición | Efecto |
@@ -47,7 +47,7 @@ Ser la **verificación independiente** entre fases: demostrar con evidencia (tra
 
 | Hallazgo | Dueño |
 | :--- | :--- |
-| Ambigüedad, falta extra, traza o tipo IEEE incorrecto | `02-pedagogical-designer` |
+| Ambigüedad, falta extra, traza o técnica incorrecta | `02-pedagogical-designer` |
 | Desbordamiento, recorte o contraste | `03-ui-ux-projector` |
 | Contrato incompleto o contradictorio | `01-architect` |
 | Bug de sincronización, sorteo, estado, temporizador, persistencia o fuga | `04-frontend-offline-dev` |

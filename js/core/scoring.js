@@ -27,7 +27,7 @@
   }
 
   /**
-   * Evalúa en privado la terna (equipo, línea, tipo IEEE) seleccionada por el expositor.
+   * Evalúa en privado la terna (equipo, línea, técnica) seleccionada por el expositor.
    * Nunca expone pistas al proyector.
    */
   function evaluarIntentoConsola(params) {
@@ -37,7 +37,7 @@
     const tipoClave = params.tipoClave || "";
 
     if (!ronda || !linea || !tipoClave) {
-      return { resultado: "INCOMPLETO", diagnostico: "Selecciona equipo, línea y tipo IEEE." };
+      return { resultado: "INCOMPLETO", diagnostico: "Selecciona equipo, línea y técnica." };
     }
 
     const faltasOcultas = ronda.faltas.filter(function (f) {
@@ -45,7 +45,7 @@
       return st === "oculta";
     });
 
-    // 1. Coincidencia exacta línea + tipo IEEE
+    // 1. Coincidencia exacta línea + técnica
     for (let i = 0; i < faltasOcultas.length; i += 1) {
       const f = faltasOcultas[i];
       if (f.lineasAfectadas.indexOf(linea) !== -1 && f.tipoFaltaIEEE === tipoClave) {
@@ -57,13 +57,13 @@
       }
     }
 
-    // 2. La línea tiene falta oculta, pero el tipo IEEE propuesto es incorrecto
+    // 2. La línea tiene falta oculta, pero la técnica propuesta es incorrecta
     for (let i = 0; i < faltasOcultas.length; i += 1) {
       const f = faltasOcultas[i];
       if (f.lineasAfectadas.indexOf(linea) !== -1) {
         return {
           resultado: "TIPO_INCORRECTO",
-          diagnostico: "Tipo IEEE incorrecto"
+          diagnostico: "Técnica incorrecta"
         };
       }
     }

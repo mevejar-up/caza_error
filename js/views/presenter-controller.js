@@ -41,6 +41,12 @@
     });
   }
 
+  // Sin faltas ocultas la ronda está cerrada: el reloj queda detenido.
+  function isRoundClosed() {
+    if (state.pantallaActual !== "ronda") return false;
+    return getLiveFaultsForRound(getActiveRound()).every(function (f) { return f.estado !== "oculta"; });
+  }
+
   function clearSelection() {
     selectedTeamId = null;
     selectedLine = null;
@@ -83,6 +89,8 @@
     state.faltasEnRondaPorEquipo = {};
     state.puntosGanadosEnRondaPorEquipo = {};
     state.enfriamientos = {};
+    state.tecnicasFallidasPorRonda = state.tecnicasFallidasPorRonda || {};
+    state.tecnicasFallidasPorRonda[round.numero] = [];
     state.temporizador = {
       restanteSeg: round.tiempoLimiteSeg,
       corriendo: false,
@@ -184,7 +192,7 @@
   }
 
   function toggleTimer() {
-    if (state.pantallaActual !== "ronda") return;
+    if (state.pantallaActual !== "ronda" || isRoundClosed()) return;
     const now = Date.now();
     CazaApp.pushUndoSnapshot(state, now);
     if (state.temporizador.corriendo) {
@@ -199,7 +207,7 @@
   }
 
   function addSeconds(delta) {
-    if (state.pantallaActual !== "ronda") return;
+    if (state.pantallaActual !== "ronda" || isRoundClosed()) return;
     const now = Date.now();
     CazaApp.pushUndoSnapshot(state, now);
     const current = CazaApp.getRemainingSeconds(state.temporizador, now);
@@ -212,7 +220,7 @@
   }
 
   function resetClock() {
-    if (state.pantallaActual !== "ronda") return;
+    if (state.pantallaActual !== "ronda" || isRoundClosed()) return;
     const round = getActiveRound();
     CazaApp.pushUndoSnapshot(state, Date.now());
     state.temporizador = {
@@ -225,10 +233,16 @@
     commitState();
   }
 
-  function applyCooldown(equipoId) {
+  function applyCooldown(equipoId, tecnicaFallida) {
     if (!equipoId) return;
     const now = Date.now();
     CazaApp.pushUndoSnapshot(state, now);
+    if (tecnicaFallida) {
+      state.tecnicasFallidasPorRonda = state.tecnicasFallidasPorRonda || {};
+      const lista = state.tecnicasFallidasPorRonda[state.rondaActiva] || [];
+      if (lista.indexOf(tecnicaFallida) === -1) lista.push(tecnicaFallida);
+      state.tecnicasFallidasPorRonda[state.rondaActiva] = lista;
+    }
     state.enfriamientos[equipoId] = now + CazaApp.CONSTANTS.COOLDOWN_MS;
     CazaApp.audio.playWaitSound(state.sonidoActivo);
     clearSelection();
@@ -575,7 +589,7 @@
       );
     }).join("");
 
-    // 2b. Botonera 7 tipos IEEE
+    // 2b. Botonera de técnicas
     const ieeeButtonsHtml = CazaApp.TIPOS_FALTA_IEEE.map(function (t) {
       const isSel = selectedTipo === t.clave;
       return (
@@ -585,8 +599,28 @@
       );
     }).join("");
 
+    // Detalle privado de una falta (panel de validación y clave)
+    function faultDetailHtml(f, extra) {
+      const tipoObj = CazaApp.TIPOS_MAP[f.tipoFaltaIEEE];
+      const g = f.ejemploGuia;
+      return (
+        '<div class="fault-detail">' +
+        '  <div class="fault-detail-head">' + esc(f.id + " · " + CazaApp.formatLinesLabel(f.lineasAfectadas) + " · " + (tipoObj ? tipoObj.nombre : f.tipoFaltaIEEE)) + (extra || "") + "</div>" +
+        '  <p class="fault-detail-text">' + esc(f.descripcionFalta) + "</p>" +
+        '  <dl class="fault-detail-dl">' +
+        "    <div><dt>Entrada válida</dt><dd>" + esc(f.criterioEntradaValida) + "</dd></div>" +
+        "    <div><dt>Ejemplo</dt><dd>" + esc(g.entrada) + "</dd></div>" +
+        "  </dl>" +
+        '  <div class="fault-detail-io">' +
+        '    <div class="is-expected"><span>Esperado</span><strong>' + esc(g.salidaEsperada) + "</strong></div>" +
+        '    <div class="is-obtained"><span>Obtenido</span><strong>' + esc(g.salidaFallida) + "</strong></div>" +
+        "  </div>" +
+        "</div>"
+      );
+    }
+
     // 3. Validación
-    let verifyHtml = '<div class="verify-box"><div class="verify-meta">Selecciona equipo, línea y tipo</div></div>';
+    let verifyHtml = '<div class="verify-box"><div class="verify-meta">Selecciona equipo, línea y técnica</div></div>';
     if (selectedTeamId && selectedLine && selectedTipo) {
       const res = CazaApp.evaluarIntentoConsola({
         ronda: round,
@@ -600,11 +634,7 @@
         const f = res.falta;
         verifyHtml =
           '<div class="verify-box is-match">' +
-          '  <div class="verify-meta"><strong>' + esc(f.id + " · " + CazaApp.formatLinesLabel(f.lineasAfectadas)) + "</strong><br>" +
-          esc(f.descripcionFalta) + "<br><br>" +
-          "<strong>Criterio:</strong> " + esc(f.criterioEntradaValida) + "<br>" +
-          "<strong>Guía:</strong> " + esc(f.ejemploGuia.entrada + " → " + f.ejemploGuia.salidaEsperada + " / " + f.ejemploGuia.salidaFallida) +
-          "  </div>" +
+          faultDetailHtml(f) +
           '  <div class="verify-actions">' +
           '    <button id="btn-confirm-hit" type="button" class="btn btn-success" data-hit-fault="' + f.id + '">Válida (+' + round.puntosPorFalta + " pts)</button>" +
           '    <button id="btn-reject-entry" type="button" class="btn btn-warning">No falla (Espera 15 s)</button>' +
@@ -629,13 +659,11 @@
       equiposById: equiposById
     });
 
+    const ESTADO_LABEL = { oculta: "Oculta", descubierta: "Descubierta", reveladaSinPuntos: "Revelada" };
     const summaryItemsHtml = liveFaults.map(function (f) {
-      const tipoObj = CazaApp.TIPOS_MAP[f.tipoFaltaIEEE];
       return (
         '<div class="private-fault-item">' +
-        "<strong>" + esc(f.id + " · " + CazaApp.formatLinesLabel(f.lineasAfectadas) + " · " + (tipoObj ? tipoObj.nombre : f.tipoFaltaIEEE)) + "</strong> (" + esc(f.estado) + ")<br>" +
-        "Criterio: " + esc(f.criterioEntradaValida) + "<br>" +
-        "Ejemplo: " + esc(f.ejemploGuia.entrada + " → Esp: " + f.ejemploGuia.salidaEsperada + " vs. Fall: " + f.ejemploGuia.salidaFallida) +
+        faultDetailHtml(f, ' <span class="fault-detail-state">' + esc(ESTADO_LABEL[f.estado] || f.estado) + "</span>") +
         "</div>"
       );
     }).join("");
@@ -644,23 +672,13 @@
     const sec = CazaApp.getRemainingSeconds(state.temporizador, nowMs);
     const clockCls = "live-clock tabular-nums" + (sec < 15 ? " is-danger" : (sec < 45 ? " is-warning" : ""));
 
-    const quickWaitBtns = activeIds.map(function (eqId) {
-      const eq = equiposById[eqId];
-      if (!eq) return "";
-      const st = CazaApp.getTeamRoundStatus(state, eqId, nowMs);
-      const isDisabled = st !== "activo";
-      return (
-        '<button type="button" class="btn btn-warning-soft btn-sm" data-quick-wait="' + eqId + '"' + (isDisabled ? " disabled" : "") + ">" +
-        teamBadge(eq, 12) + "<span>+15s " + esc(eq.nombre) + "</span></button>"
-      );
-    }).join("");
-
-    const allFound = liveFaults.every(function (f) { return f.estado === "descubierta"; });
     const hasHiddenFaults = liveFaults.some(function (f) { return f.estado === "oculta"; });
     const nextActionBtn = round.numero === 5
       ? '<button id="btn-go-podio" type="button" class="btn ' + (!hasHiddenFaults ? "btn-success" : "btn-secondary") + '">Ir a Podio</button>'
       : '<button id="btn-go-repaso" type="button" class="btn ' + (!hasHiddenFaults ? "btn-success" : "btn-secondary") + '">Ir a Repaso</button>';
     const timerBtnCls = state.temporizador.corriendo ? "btn-warning" : "btn-success";
+    const clockLocked = !hasHiddenFaults;
+    const lockAttr = clockLocked ? " disabled" : "";
 
     return (
       '<div class="ronda-console-grid">' +
@@ -670,7 +688,7 @@
       '      <div class="team-pick-list">' + teamPickHtml + "</div>" +
       "    </div>" +
       "    <div>" +
-      '      <div class="step-label">2. Línea y tipo IEEE ' + (selectedLine ? "(L" + (selectedLine < 10 ? "0" + selectedLine : selectedLine) + ")" : "") + "</div>" +
+      '      <div class="step-label">2. Línea y técnica ' + (selectedLine ? "(L" + (selectedLine < 10 ? "0" + selectedLine : selectedLine) + ")" : "") + "</div>" +
       '      <div class="ieee-grid">' + ieeeButtonsHtml + "</div>" +
       "    </div>" +
       "    <div>" +
@@ -689,15 +707,13 @@
       '  <aside class="panel-card control-stack">' +
       '    <h2 class="panel-title">Reloj</h2>' +
       '    <div id="console-clock" class="' + clockCls + '">' + CazaApp.formatClock(sec) + "</div>" +
-      '    <button id="btn-toggle-timer" type="button" class="btn ' + timerBtnCls + '"' + (sec <= 0 ? " disabled" : "") + ">" +
+      '    <button id="btn-toggle-timer" type="button" class="btn ' + timerBtnCls + '"' + (sec <= 0 || clockLocked ? " disabled" : "") + ">" +
       icon(state.temporizador.corriendo ? "pause" : "play", 16) +
       "<span>" + (state.temporizador.corriendo ? "Pausar (P)" : "Iniciar (P)") + "</span></button>" +
       '    <div class="control-grid-2">' +
-      '      <button id="btn-add-30" type="button" class="btn btn-secondary">+30 s</button>' +
-      '      <button id="btn-reset-clock" type="button" class="btn btn-secondary">Reiniciar</button>' +
+      '      <button id="btn-add-30" type="button" class="btn btn-secondary"' + lockAttr + '>+30 s</button>' +
+      '      <button id="btn-reset-clock" type="button" class="btn btn-secondary"' + lockAttr + '>Reiniciar</button>' +
       "    </div>" +
-      '    <div class="step-label" style="margin-top:6px;">Espera 15 s</div>' +
-      '    <div class="control-stack">' + quickWaitBtns + "</div>" +
       '    <button id="btn-reveal-pending" type="button" class="btn btn-danger" style="margin-top:6px;"' + (!hasHiddenFaults ? " disabled" : "") + ">Revelar pendientes</button>" +
       nextActionBtn +
       "  </aside>" +
@@ -730,7 +746,7 @@
       '    <button id="btn-sub-tabla" type="button" class="btn ' + (state.subVistaCierre === "tabla" ? "btn-primary" : "btn-secondary") + '">Tabla general (M)</button>' +
       (state.rondaActiva < 4
         ? '<button id="btn-next-draw" type="button" class="btn btn-success">Sorteo Ronda ' + (state.rondaActiva + 1) + " (S)</button>"
-        : '<button id="btn-go-podio-final" type="button" class="btn btn-success">Podio Final</button>') +
+        : (canSuddenDeath ? "" : '<button id="btn-go-podio-final" type="button" class="btn btn-success">Podio Final</button>')) +
       (canSuddenDeath
         ? '<button id="btn-launch-sudden-death" type="button" class="btn btn-danger">Muerte Súbita (Empate 1.º)</button>'
         : "") +
@@ -748,7 +764,8 @@
     const tiedStrict = CazaApp.detectarEmpatePrimerLugar(state.equipos, state.ganadorMuerteSubitaId);
 
     const listHtml = sorted.map(function (eq, idx) {
-      return '<li style="margin-bottom:6px;"><span class="team-cell">' + teamBadge(eq, 14) + "<strong>" + (idx + 1) + ".º " + esc(eq.nombre) + "</strong> — " + eq.puntajeTotal + " pts</span></li>";
+      const rank = tiedStrict.indexOf(eq.id) !== -1 ? "1.º (empate)" : (idx + 1) + ".º";
+      return '<li style="margin-bottom:6px;"><span class="team-cell">' + teamBadge(eq, 14) + "<strong>" + rank + " " + esc(eq.nombre) + "</strong> — " + eq.puntajeTotal + " pts</span></li>";
     }).join("");
 
     return (
@@ -842,16 +859,16 @@
       render();
     } else if (target.id === "btn-confirm-hit" && target.dataset.hitFault) {
       confirmValidHit(target.dataset.hitFault);
-    } else if (target.id === "btn-reject-entry" || target.id === "btn-apply-miss-wait") {
+    } else if (target.id === "btn-reject-entry") {
       applyCooldown(selectedTeamId);
+    } else if (target.id === "btn-apply-miss-wait") {
+      applyCooldown(selectedTeamId, selectedTipo);
     } else if (target.id === "btn-toggle-timer") {
       toggleTimer();
     } else if (target.id === "btn-add-30") {
       addSeconds(30);
     } else if (target.id === "btn-reset-clock") {
       resetClock();
-    } else if (target.dataset.quickWait) {
-      applyCooldown(Number(target.dataset.quickWait));
     } else if (target.id === "btn-reveal-pending") {
       revealPendingFaults();
     } else if (target.id === "btn-go-repaso") {

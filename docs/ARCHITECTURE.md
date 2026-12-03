@@ -27,7 +27,7 @@ caza_error/
 ├── js/
 │   ├── data/
 │   │   ├── catalogs.js             # TIPOS_FALTA_IEEE y constantes globales
-│   │   ├── teams-data.js           # 7 equipos por defecto y paleta de colores
+│   │   ├── teams-data.js           # 6 grupos por defecto (1, 2, 4–7) y paleta
 │   │   └── rounds-data.js          # 4 rondas regulares + 1 Muerte Súbita (SOLO index.html)
 │   ├── core/
 │   │   ├── state.js                # EstadoPartida, persistencia localStorage y pila Deshacer
@@ -38,7 +38,8 @@ caza_error/
 │   │   └── audio.js                # Generador Web Audio API (4 efectos silenciables)
 │   └── views/
 │       ├── presenter-controller.js # Controlador de consola y validación privada
-│       └── projector-renderer.js   # Renderizador de las 5 pantallas públicas sanitizadas
+│       ├── projector-renderer.js   # Renderizador de las 5 pantallas públicas sanitizadas
+│       └── water-drip.js           # Goteo ASCII de fondo (canvas); nivel = CazaApp.getActivityProgress()
 └── docs/
     ├── GDD.md                      # Documento fuente de verdad de reglas y diseño
     ├── ART.md                      # Documento fuente de verdad visual y UI/UX
@@ -67,6 +68,7 @@ caza_error/
 2. `js/core/highlighter.js`
 3. `js/core/sync.js`
 4. `js/views/projector-renderer.js`
+5. `js/views/water-drip.js`
 
 ---
 
@@ -143,6 +145,7 @@ function getPublicState(state, rondaActual) {
     equiposActivosRonda: [...state.equiposActivosRonda],
     faltasEnRondaPorEquipo: { ...state.faltasEnRondaPorEquipo },
     enfriamientos: { ...state.enfriamientos },
+    tecnicasTachadas: [...],          // técnicas fallidas que ninguna falta oculta usa (pista)
     temporizador: {
       restanteSeg: state.temporizador.restanteSeg,
       corriendo: state.temporizador.corriendo,
@@ -171,20 +174,19 @@ function getPublicState(state, rondaActual) {
 
 ---
 
-## 3. Esquema exacto de datos y catálogo IEEE
+## 3. Esquema exacto de datos y catálogo de técnicas
 
-### 3.1 Catálogo cerrado de 7 tipos IEEE (`js/data/catalogs.js`)
-`window.CazaApp.TIPOS_FALTA_IEEE` es un arreglo inmutable de 7 objetos con claves en mayúsculas sin tildes y nombres oficiales:
+### 3.1 Catálogo cerrado de 6 técnicas (`js/data/catalogs.js`)
+`window.CazaApp.TIPOS_FALTA_IEEE` (nombre conservado por compatibilidad) es un arreglo inmutable de 6 técnicas de prueba del caso AguaClara:
 
-| `clave` (ID exacto) | `nombre` (Oficial) | `etiquetaCorta` | `descripcion` (1 línea) |
+| `clave` (ID exacto) | `nombre` | `etiquetaCorta` | `descripcion` (1 línea) |
 | :--- | :--- | :--- | :--- |
-| `DATOS` | `Datos` | `Datos` | Variable mal inicializada, constante errónea, lectura incorrecta o tipo/límite inválido. |
-| `LOGICA` | `Lógica` | `Lógica` | Condición invertida, operador relacional o lógico incorrecto, rama errónea o flujo fallido. |
-| `CALCULO` | `Cálculo/Cómputo` | `Cálculo` | Fórmula aritmética errónea, precedencia incorrecta o divisor/operación matemática inválida. |
-| `INTERFAZ` | `Interfaz` | `Interfaz` | Parámetros invertidos, firma incompatible o desajuste de contrato entre especificación y código. |
-| `DESCRIPCION` | `Descripción` | `Descripción` | Especificación, mensaje o etiqueta contradictoria con la regla de negocio que produce falla. |
-| `SINTAXIS` | `Sintaxis` | `Sintaxis` | Construcción sintáctica mal formada o delimitador faltante que impide la ejecución válida. |
-| `ESTANDAR` | `Estándar` | `Estándar` | Incumplimiento de una regla normativa o convención obligatoria definida en el reto. |
+| `VALOR_LIMITE` | `Valor límite` | `Valor límite` | Probar en el borde de un rango y sus vecinos. |
+| `ROBUSTEZ` | `Robustez` | `Robustez` | Probar valores por fuera del rango válido. |
+| `PARTICION` | `Partición de equivalencia` | `Partición` | Un representante de cada clase de entradas válidas e inválidas. |
+| `TABLA_DECISION` | `Tabla de decisión` | `Tabla de decisión` | Combinar las condiciones de las reglas sin olvidar casos. |
+| `COBERTURA` | `Cobertura` | `Cobertura` | Casos desde la estructura del código para ejecutar todas las ramas. |
+| `SEGURIDAD` | `Prueba de seguridad` | `Seguridad` | Confidencialidad, integridad y privacidad de los datos. |
 
 ### 3.2 Esquemas de entidades (`teams-data.js`, `rounds-data.js`, `state.js`)
 
@@ -193,7 +195,7 @@ Sin listas de alumnos ni registro individual de representantes (la rotación de 
 ```js
 {
   id: 1,                       // entero 1..7
-  nombre: "Equipo 1",          // string editable desde la consola
+  nombre: "Grupo 1",           // string editable desde la consola
   color: "#1D4ED8",            // token hex base (Modo Claro)
   puntajeTotal: 0,             // entero >= 0
   rondasJugadas: 0,            // entero >= 0 (solo incrementado en R1-R4; R5 no altera sorteo)
@@ -206,7 +208,7 @@ Sin listas de alumnos ni registro individual de representantes (la rotación de 
 {
   id: "F1",                    // "F1" | "F2" | "F3" ("F1" en R5)
   lineasAfectadas: [5],        // arreglo de enteros 1-indexados (ej. [5] o [9, 10])
-  tipoFaltaIEEE: "LOGICA",     // una de las 7 claves exactas de TIPOS_FALTA_IEEE
+  tipoFaltaIEEE: "VALOR_LIMITE", // una de las 6 claves exactas de TIPOS_FALTA_IEEE
   descripcionFalta: "...",     // <= 120 caracteres
   criterioEntradaValida: "...",// regla privada del expositor
   ejemploGuia: {
@@ -253,6 +255,7 @@ Sin listas de alumnos ni registro individual de representantes (la rotación de 
   },
   faltasEnRondaPorEquipo: {},  // { [equipoId]: 0..2 } (0..1 en R5)
   enfriamientos: {},           // { [equipoId]: timestampFinMs }
+  tecnicasFallidasPorRonda: {}, // { [ronda]: [clave] } técnicas elegidas en intentos fallidos
   temporizador: {
     restanteSeg: 240,
     corriendo: false,
@@ -294,11 +297,12 @@ Sin listas de alumnos ni registro individual de representantes (la rotación de 
      Se selecciona con probabilidad proporcional a `peso / sum(pesos)` y se remueve al elegido del `pool` antes de extraer el siguiente cupo.
 
 ### 4.2 Demostración matemática de cobertura en Ronda 3
-- **Inicio (antes de R1):** Los `7` equipos tienen `rondasJugadas = 0`.
-- **Ronda 1:** Nivel mínimo `0` (`7` candidatos > `3` cupos) → salen `3` equipos. Quedan **`4` equipos con `0` rondas** y `3` con `1`.
-- **Ronda 2:** Nivel mínimo `0` (`4` candidatos > `3` cupos) → salen `3` de esos `4` con peso uniforme. Queda **`1` equipo con `0` rondas**, `6` con `1`.
-- **Ronda 3:** Nivel mínimo `0` tiene **`1` candidato** (`1 <= 3` cupos) → entra **garantizado** como primer seleccionado. Los `2` cupos restantes se sortean de forma ponderada entre los `6` equipos de nivel `1`.
-- **Conclusión:** Al iniciar la Ronda 3, los `7` equipos suman `3 + 3 + 3 = 9` participaciones distribuidas de manera que el equipo rezagado entra obligatoriamente en R3, garantizando en el **100% de las partidas** que los **7 equipos hayan jugado al menos 1 ronda** al concluir la Ronda 3.
+- **Inicio (antes de R1):** Los `6` grupos tienen `rondasJugadas = 0`.
+- **Ronda 1:** Nivel `0` (`6` candidatos > `3` cupos) → salen `3` con peso uniforme.
+- **Ronda 2:** Nivel `0` tiene `3` candidatos (`<= 3` cupos) → entran garantizados.
+- **Ronda 3:** Nivel `1` (`6` candidatos > `3` cupos) → salen `3` con peso por puntaje.
+- **Ronda 4:** Nivel `1` tiene `3` candidatos → entran garantizados.
+- **Conclusión:** cada grupo juega exactamente 2 rondas; al cerrar R2 los 6 ya participaron.
 
 ---
 
@@ -319,7 +323,7 @@ Sin listas de alumnos ni registro individual de representantes (la rotación de 
    - `faltasEnRondaPorEquipo[equipoId] < topeFaltasEquipoRonda`.
    - `!enfriamientos[equipoId] || Date.now() >= enfriamientos[equipoId]`.
 2. **Acierto válido:** Marca la falta como `descubierta`, asigna `equipoGanadorId`, suma `puntosPorFalta` a `equipo.puntajeTotal`, incrementa `faltasPorRonda[rondaIdx]` (en R1–R4) y `faltasEnRondaPorEquipo[equipoId]`. Si todas las faltas de la ronda quedan `descubierta`, detiene el reloj y habilita transición a `cierre` (`repaso`) o `podio` (en R5).
-3. **Intento fallido (línea errónea, tipo IEEE erróneo o entrada no provoca falla):** No resta puntos; fija `enfriamientos[equipoId] = Date.now() + 15000`. El expositor dispone de anulación manual de emergencia (`limpiarEnfriamiento(equipoId)`).
+3. **Intento fallido (línea errónea, técnica erróneo o entrada no provoca falla):** No resta puntos; fija `enfriamientos[equipoId] = Date.now() + 15000`. El expositor dispone de anulación manual de emergencia (`limpiarEnfriamiento(equipoId)`).
 
 ### 5.3 Ordenamiento de tabla general y desempate (`ordenarClasificacion(equipos)`)
 Para ordenar la clasificación general de los 7 equipos:

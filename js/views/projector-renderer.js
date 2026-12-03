@@ -31,6 +31,53 @@
     return '<span class="team-emblem ' + (sizeCls || "team-emblem-md") + '" aria-hidden="true">' + icon(eq.icono || "rocket", iconPx || 24) + "</span>";
   }
 
+  // Agua animada: fase continua aunque el HTML se regenere.
+  function phaseDelay(periodMs, offsetMs) {
+    return "animation-delay:-" + ((Date.now() + (offsetMs || 0)) % periodMs) + "ms;";
+  }
+
+  function waterHtml(pct, id, drain) {
+    const bubbles = [[14, 2600, 0], [38, 3100, 900], [61, 2800, 1700], [83, 3400, 500]].map(function (b) {
+      return '<i class="bubble" style="left:' + b[0] + "%;" + phaseDelay(b[1], b[2]) + "animation-duration:" + b[1] + 'ms;"></i>';
+    }).join("");
+    const waveDelay = Date.now() % 2400;
+    // drain = { total, elapsed }: la ola comparte el elemento con el vaciado.
+    const anim = drain
+      ? "animation-duration:" + drain.total + "ms,2400ms;animation-delay:-" + Math.round(drain.elapsed) + "ms,-" + waveDelay + "ms;"
+      : "animation-delay:-" + waveDelay + "ms;";
+    return (
+      '<span class="water"' + (id ? ' id="' + id + '"' : "") + ' style="height:' + pct.toFixed(1) + "%;" + anim + '" aria-hidden="true">' +
+      '<span class="water-body">' + bubbles + "</span>" +
+      "</span>"
+    );
+  }
+
+  function clockFillPct(state, sec) {
+    const total = (state.rondaPublica && state.rondaPublica.tiempoLimiteSeg) || 0;
+    if (!total) return 0;
+    return Math.min(100, Math.max(0, ((total - sec) / total) * 100));
+  }
+
+  /**
+   * Avance de la actividad (0–1) para el nivel del agua de fondo:
+   * cada una de las 4 rondas aporta 1/4, y dentro de la ronda avanza con el reloj.
+   */
+  function activityProgress(state) {
+    if (!state) return 0;
+    const r = Number(state.rondaActiva) || 1;
+    let done;
+    if (state.pantallaActual === "lobby") done = 0;
+    else if (state.pantallaActual === "sorteo") done = r - 1;
+    else if (state.pantallaActual === "ronda") done = r - 1 + clockFillPct(state, getClockSeconds(state)) / 100;
+    else if (state.pantallaActual === "cierre") done = r;
+    else done = 4;
+    return Math.min(1, Math.max(0, done / 4));
+  }
+
+  CazaApp.getActivityProgress = function () {
+    return activityProgress(currentState);
+  };
+
   function getClockSeconds(state) {
     const t = state && state.temporizador;
     if (!t) return 0;
@@ -158,8 +205,22 @@
       return "<li>" + esc(regla) + "</li>";
     }).join("");
 
+    // Pista: tachado si ya no queda en la ronda; una franja por cada acierto con el color del equipo.
+    const tachadas = state.tecnicasTachadas || [];
     const legendHtml = CazaApp.TIPOS_FALTA_IEEE.map(function (t) {
-      return '<span class="ieee-pill">' + esc(t.nombre) + "</span>";
+      const aciertos = ronda.faltas.filter(function (f) {
+        return f.estado === "descubierta" && f.tipoFaltaIEEE === t.clave;
+      });
+      const stripes = aciertos.map(function (f) {
+        return '<i style="background-color: var(--team-' + f.equipoGanadorId + ');"></i>';
+      }).join("");
+      const struck = tachadas.indexOf(t.clave) !== -1 && aciertos.length === 0;
+      return (
+        '<span class="ieee-pill' + (struck ? " is-struck" : "") + (aciertos.length ? " is-hit" : "") + '">' +
+        "<span>" + esc(t.etiquetaCorta) + "</span>" +
+        (stripes ? '<span class="tech-stripes">' + stripes + "</span>" : "") +
+        "</span>"
+      );
     }).join("");
 
     const codeHtml = CazaApp.buildCodeLinesHtml(ronda.lineasPseudocodigo, ronda.faltas, {
@@ -178,16 +239,24 @@
 
       let cardCls = "team-strip-card";
       let statusHtml = "";
+      let tankHtml = "";
       if (count >= tope) {
         cardCls += " is-capped";
         statusHtml = '<span class="team-status-label is-capped">' + icon("shield-limit", 20) + "<span>TOPE " + tope + "/" + tope + "</span></span>";
       } else if (waitSec > 0) {
         cardCls += " is-cooldown";
-        const pct = Math.min(100, Math.max(0, (waitSec / 15) * 100));
+        // Tanque vertical: se vacía con una animación continua; el desfase negativo
+        // conserva la fase aunque la tarjeta se regenere en cada tic.
+        const total = CazaApp.CONSTANTS.COOLDOWN_MS;
+        const elapsed = Math.min(total, Math.max(0, total - (until - nowMs)));
+        const pct = 100 - (elapsed / total) * 100;
         statusHtml =
           '<span class="team-status-label is-cooldown">' + icon("clock-wait", 20) +
-          '<span class="tabular-nums">ESPERA ' + waitSec + "s</span></span>" +
-          '<div class="cooldown-track"><div class="cooldown-fill" style="width:' + pct.toFixed(1) + '%"></div></div>';
+          '<span class="tabular-nums">ESPERA ' + waitSec + "s</span></span>";
+        tankHtml =
+          '<span class="cooldown-tank">' +
+          waterHtml(pct, "", { total: total, elapsed: elapsed }) +
+          "</span>";
       } else {
         statusHtml = '<span class="team-status-label is-active">' + icon("check-circle", 20) + "<span>ACTIVO</span></span>";
       }
@@ -202,6 +271,7 @@
         '    <span class="team-cap-pill tabular-nums">' + count + "/" + tope + "</span>" +
         statusHtml +
         "  </div>" +
+        tankHtml +
         "</article>"
       );
     }).join("");
@@ -222,6 +292,7 @@
       '    <div class="round-clock-block">' +
       evalBanner +
       '      <div id="proj-clock-box" class="' + clockCls + '">' +
+      waterHtml(clockFillPct(state, sec), "proj-clock-water") +
       '        <span id="proj-clock-val">' + CazaApp.formatClock(sec) + "</span>" +
       clockWarn +
       "      </div>" +
@@ -232,17 +303,17 @@
       '      <div class="spec-content">' +
       '        <h2 class="spec-challenge-title">' + esc(ronda.titulo) + "</h2>" +
       '        <p class="spec-context">' + esc(ronda.especificacion.contexto) + "</p>" +
-      '        <div class="spec-io-box">' +
-      "          <div><strong>Entradas:</strong> " + esc(ronda.especificacion.entradas) + "</div>" +
-      "          <div><strong>Salida:</strong> " + esc(ronda.especificacion.salidaEsperada) + "</div>" +
-      "        </div>" +
+      '        <dl class="spec-io">' +
+      "          <div><dt>Recibe</dt><dd>" + esc(ronda.especificacion.entradas) + "</dd></div>" +
+      "          <div><dt>Devuelve</dt><dd>" + esc(ronda.especificacion.salidaEsperada) + "</dd></div>" +
+      "        </dl>" +
       "        <div>" +
       '          <h3 class="spec-rules-heading">Reglas</h3>' +
       '          <ul class="spec-rules-list">' + rulesHtml + "</ul>" +
       "        </div>" +
       "      </div>" +
       '      <div class="ieee-legend">' +
-      '        <div class="ieee-legend-title">Tipos IEEE</div>' +
+      '        <div class="ieee-legend-title">Técnicas</div>' +
       '        <div class="ieee-legend-pills">' + legendHtml + "</div>" +
       "      </div>" +
       "    </aside>" +
@@ -375,6 +446,19 @@
     const p2 = sorted[1];
     const p3 = sorted[2];
 
+    function sameFaults(a, b) {
+      for (let r = 0; r < 4; r += 1) {
+        if (((a.faltasPorRonda && a.faltasPorRonda[r]) || 0) !== ((b.faltasPorRonda && b.faltasPorRonda[r]) || 0)) return false;
+      }
+      return true;
+    }
+    function tiedWithLeader(eq) {
+      return Boolean(eq && p1 && !state.ganadorMuerteSubitaId &&
+        eq.puntajeTotal === p1.puntajeTotal && sameFaults(eq, p1));
+    }
+    const sharedFirst = tiedWithLeader(p2);
+    const byDifficulty = Boolean(p2 && !state.ganadorMuerteSubitaId && !sharedFirst && p2.puntajeTotal === p1.puntajeTotal);
+
     function buildTopBlock(eq, rank, rankText) {
       if (!eq) return "";
       return (
@@ -397,17 +481,22 @@
       );
     }).join("");
 
-    const suddenChip = state.ganadorMuerteSubitaId
-      ? '<span class="podio-tiebreak-chip">Desempate Muerte Súbita</span>'
-      : "";
+    let suddenChip = "";
+    if (state.ganadorMuerteSubitaId) {
+      suddenChip = '<span class="podio-tiebreak-chip">Desempate Muerte Súbita</span>';
+    } else if (sharedFirst) {
+      suddenChip = '<span class="podio-tiebreak-chip">Empate en 1.er lugar</span>';
+    } else if (byDifficulty) {
+      suddenChip = '<span class="podio-tiebreak-chip">Desempate por dificultad (R4 &gt; R3 &gt; R2 &gt; R1)</span>';
+    }
 
     return (
       '<div class="stage-inner screen-podio">' +
       '  <header class="podio-header">' + icon("trophy", 42) + "<h1>PODIO FINAL · CAZA DE LA FALTA</h1>" + suddenChip + "</header>" +
       '  <section class="podio-stage">' +
-      buildTopBlock(p2, 2, "2.º LUGAR") +
+      buildTopBlock(p2, sharedFirst ? 1 : 2, sharedFirst ? "1.er LUGAR" : "2.º LUGAR") +
       buildTopBlock(p1, 1, "1.er LUGAR") +
-      buildTopBlock(p3, 3, "3.er LUGAR") +
+      buildTopBlock(p3, tiedWithLeader(p3) ? 1 : 3, tiedWithLeader(p3) ? "1.er LUGAR" : "3.er LUGAR") +
       "  </section>" +
       '  <section class="podio-rest-grid">' + restHtml + "</section>" +
       "</div>"
@@ -435,6 +524,24 @@
     }
 
     stageEl.innerHTML = html;
+    fitSpecPanel();
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { fitSpecPanel(); });
+  }
+
+  // Reduce la letra de la especificación solo si no cabe en el panel.
+  function fitSpecPanel() {
+    if (!stageEl) return;
+    const panel = stageEl.querySelector(".spec-panel");
+    if (!panel) return;
+    let size = 25;
+    panel.style.setProperty("--spec-fs", size + "px");
+    while (panel.scrollHeight > panel.clientHeight + 1 && size > 18) {
+      size -= 1;
+      panel.style.setProperty("--spec-fs", size + "px");
+    }
   }
 
   function startSortAnimation(payload) {
@@ -479,6 +586,8 @@
       if (clockValEl && clockBoxEl) {
         const sec = getClockSeconds(currentState);
         clockValEl.textContent = CazaApp.formatClock(sec);
+        const waterEl = document.getElementById("proj-clock-water");
+        if (waterEl) waterEl.style.height = clockFillPct(currentState, sec).toFixed(1) + "%";
         clockBoxEl.classList.toggle("is-warning", sec < 45 && sec >= 15);
         clockBoxEl.classList.toggle("is-danger", sec < 15);
       }
